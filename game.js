@@ -1038,7 +1038,9 @@ createLeaderboard();
   await saveLeaderboardScore();
   await loadLeaderboard();
 })();
-// CLOUD SAVE TIMER PAUSED TEMPORARILY
+setInterval(() => {
+  saveToCloud();
+}, 5000);
   
 setInterval(async () => {
   await saveLeaderboardScore();
