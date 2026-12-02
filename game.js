@@ -559,6 +559,41 @@ const supabase = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+  // CLOUD SAVE SYSTEM
+let cloudSaveReady = false;
+
+async function saveToCloud() {
+  if (!cloudSaveReady) return;
+
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    const saveData = {
+      points,
+      clicks,
+      rebirths,
+      selectedCar,
+      unlockedCars,
+      selectedBike,
+      unlockedBikes,
+      partLevels,
+      businessLevels
+    };
+
+    const { error } = await supabase
+      .from("player_saves")
+      .upsert({
+        user_id: user.id,
+        save_data: saveData,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id" });
+
+    if (error) throw error;
+  } catch (error) {
+    console.log("Cloud save error:", error);
+  }
+}
 let playerId = localStorage.getItem("carClickerPlayerId");
 
 if (!playerId) {
@@ -656,7 +691,49 @@ if (!playerUsername) {
   localStorage.setItem("carClickerUsername", playerUsername);
 }
 
+async function loadFromCloud() {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return false;
 
+    const { data, error } = await supabase
+      .from("player_saves")
+      .select("save_data")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+  cloudSaveReady = true;
+  await saveToCloud();
+  return false;
+}
+
+    const saved = data.save_data;
+
+    points = Number(saved.points) || 0;
+    clicks = Number(saved.clicks) || 0;
+    rebirths = Number(saved.rebirths) || 0;
+    selectedCar = Number(saved.selectedCar) || 0;
+    unlockedCars = saved.unlockedCars || [0];
+    selectedBike = Number(saved.selectedBike) || 0;
+    unlockedBikes = saved.unlockedBikes || [0];
+    partLevels = saved.partLevels || Array(parts.length).fill(0);
+    businessLevels = saved.businessLevels || Array(businesses.length).fill(0);
+
+    updateCar();
+    renderAll();
+    saveGame();
+cloudSaveReady = true;
+
+return true;
+  } catch (error) {
+    console.log("Cloud load error:", error);
+    return false;
+  }
+}
+  
 async function saveLeaderboardScore() {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -950,8 +1027,17 @@ document.body.appendChild(accountButton);
 }
 
 createLeaderboard();
-saveLeaderboardScore();
-loadLeaderboard();
+
+(async () => {
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if (session) {
+    await loadFromCloud();
+  }
+
+  await saveLeaderboardScore();
+  await loadLeaderboard();
+})();
 
 setInterval(async () => {
   await saveLeaderboardScore();
