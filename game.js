@@ -1092,6 +1092,7 @@ const oldShopButton = document.getElementById("upgradeShopButton");
 if (oldShopButton) oldShopButton.remove();
 
 const oldShopOverlay = document.getElementById("upgradeShopOverlay");
-if (oldShopOverlay) oldShopOverlay.remove();    };
+if (oldShopOverlay) oldShopOverlay.remove();
+
 // END OF GAME SCRIPT
 })();
