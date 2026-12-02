@@ -747,7 +747,37 @@ const accountButton = document.createElement("button");
 accountButton.textContent = "🔐 Sign Up / Log In";
 
 
-accountButton.onclick = () => {
+accountButton.onclick = async () => {
+  // Check existing login first
+  const { data: { session }, error: sessionError } =
+    await supabase.auth.getSession();
+
+  if (sessionError) {
+    alert("Login check failed: " + sessionError.message);
+    return;
+  }
+
+  if (session) {
+    const { data: account, error } = await supabase
+      .from("player_accounts")
+      .select("username")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (error) {
+      alert("Account check failed: " + error.message);
+      return;
+    }
+
+    if (account) {
+      playerUsername = account.username;
+      localStorage.setItem("carClickerUsername", playerUsername);
+      await loadLeaderboard();
+      alert("You're already logged in as " + playerUsername + "! 🎉");
+      return;
+    }
+  }
+
   const overlay = document.createElement("div");
 
   overlay.style.cssText = `
@@ -780,82 +810,26 @@ accountButton.onclick = () => {
       <h1 style="color:#d8b4fe;margin:8px">CAR CLICKER</h1>
       <p style="color:#c4b5fd">WELCOME BACK, DRIVER!</p>
 
-      <input id="ccUsername"
-        placeholder="Choose a username"
-        maxlength="16"
-        style="
-          display:none;
-          box-sizing:border-box;
-          width:100%;
-          padding:13px;
-          margin:7px 0;
-          border-radius:9px;
-          border:0;
-        ">
+      <input id="ccUsername" placeholder="Choose a username"
+        maxlength="16" style="display:none;box-sizing:border-box;width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;">
 
-      <input id="ccEmail"
-        type="email"
-        placeholder="Email address"
-        style="
-          box-sizing:border-box;
-          width:100%;
-          padding:13px;
-          margin:7px 0;
-          border-radius:9px;
-          border:0;
-        ">
+      <input id="ccEmail" type="email" placeholder="Email address"
+        style="box-sizing:border-box;width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;">
 
-      <input id="ccPassword"
-        type="password"
-        placeholder="Password"
-        style="
-          box-sizing:border-box;
-          width:100%;
-          padding:13px;
-          margin:7px 0;
-          border-radius:9px;
-          border:0;
-        ">
+      <input id="ccPassword" type="password" placeholder="Password"
+        style="box-sizing:border-box;width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;">
 
       <label style="font-size:13px;color:#ddd">
-        <input type="checkbox" id="ccShowPassword">
-        Show password
+        <input type="checkbox" id="ccShowPassword"> Show password
       </label>
 
-      <button id="ccSubmit" style="
-        display:block;
-        width:100%;
-        padding:14px;
-        margin-top:15px;
-        background:#9333ea;
-        color:white;
-        border:0;
-        border-radius:10px;
-        font-weight:bold;
-        font-size:16px;
-        cursor:pointer;
-      ">LOG IN</button>
+      <button id="ccSubmit" style="display:block;width:100%;padding:14px;margin-top:15px;background:#9333ea;color:white;border:0;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;">LOG IN</button>
 
-      <button id="ccSwitch" style="
-        background:none;
-        color:#d8b4fe;
-        border:0;
-        padding:14px;
-        cursor:pointer;
-      ">Need an account? Sign up</button>
+      <button id="ccSwitch" style="background:none;color:#d8b4fe;border:0;padding:14px;cursor:pointer;">Need an account? Sign up</button>
 
-      <p id="ccMessage"
-        style="font-size:13px;color:#fca5a5;overflow-wrap:anywhere">
-      </p>
+      <p id="ccMessage" style="font-size:13px;color:#fca5a5;overflow-wrap:anywhere"></p>
 
-      <button id="ccClose" style="
-        background:#49345e;
-        color:white;
-        border:0;
-        padding:10px 20px;
-        border-radius:8px;
-        cursor:pointer;
-      ">CLOSE</button>
+      <button id="ccClose" style="background:#49345e;color:white;border:0;padding:10px 20px;border-radius:8px;cursor:pointer;">CLOSE</button>
     </div>
   `;
 
@@ -866,23 +840,16 @@ accountButton.onclick = () => {
 
   $cc("ccSwitch").onclick = () => {
     signup = !signup;
-
-    $cc("ccUsername").style.display =
-      signup ? "block" : "none";
-
-    $cc("ccSubmit").textContent =
-      signup ? "CREATE ACCOUNT" : "LOG IN";
-
+    $cc("ccUsername").style.display = signup ? "block" : "none";
+    $cc("ccSubmit").textContent = signup ? "CREATE ACCOUNT" : "LOG IN";
     $cc("ccSwitch").textContent = signup
       ? "Already have an account? Log in"
       : "Need an account? Sign up";
-
     $cc("ccMessage").textContent = "";
   };
 
   $cc("ccShowPassword").onchange = event => {
-    $cc("ccPassword").type =
-      event.target.checked ? "text" : "password";
+    $cc("ccPassword").type = event.target.checked ? "text" : "password";
   };
 
   $cc("ccClose").onclick = () => overlay.remove();
@@ -893,14 +860,12 @@ accountButton.onclick = () => {
     const username = $cc("ccUsername").value.trim();
 
     if (!email || !password || (signup && !username)) {
-      $cc("ccMessage").textContent =
-        "Please fill in all the boxes.";
+      $cc("ccMessage").textContent = "Please fill in all the boxes.";
       return;
     }
 
     if (signup && username.length > 16) {
-      $cc("ccMessage").textContent =
-        "Username must be 16 characters or less.";
+      $cc("ccMessage").textContent = "Username must be 16 characters or less.";
       return;
     }
 
@@ -911,22 +876,16 @@ accountButton.onclick = () => {
     try {
       const result = signup
         ? await supabase.auth.signUp({ email, password })
-        : await supabase.auth.signInWithPassword({
-            email,
-            password
-          });
+        : await supabase.auth.signInWithPassword({ email, password });
 
       if (result.error) throw result.error;
 
       const user = result.data.user;
 
       if (!user || !result.data.session) {
-        $cc("ccMessage").textContent =
-          "Check your email to confirm your account.";
-
+        $cc("ccMessage").textContent = "Check your email to confirm your account.";
         $cc("ccSubmit").disabled = false;
-        $cc("ccSubmit").textContent =
-          signup ? "CREATE ACCOUNT" : "LOG IN";
+        $cc("ccSubmit").textContent = signup ? "CREATE ACCOUNT" : "LOG IN";
         return;
       }
 
@@ -956,11 +915,7 @@ accountButton.onclick = () => {
         throw new Error("Account username not found.");
       }
 
-      localStorage.setItem(
-        "carClickerUsername",
-        playerUsername
-      );
-
+      localStorage.setItem("carClickerUsername", playerUsername);
       await loadLeaderboard();
 
       overlay.remove();
@@ -968,13 +923,12 @@ accountButton.onclick = () => {
 
     } catch (error) {
       $cc("ccMessage").textContent = error.message;
-
       $cc("ccSubmit").disabled = false;
-      $cc("ccSubmit").textContent =
-        signup ? "CREATE ACCOUNT" : "LOG IN";
+      $cc("ccSubmit").textContent = signup ? "CREATE ACCOUNT" : "LOG IN";
     }
   };
 };
+
 
 
 
