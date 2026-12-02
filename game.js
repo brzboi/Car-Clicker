@@ -1038,7 +1038,10 @@ createLeaderboard();
   await saveLeaderboardScore();
   await loadLeaderboard();
 })();
-
+setInterval(() => {
+  saveToCloud();
+}, 15000);
+  
 setInterval(async () => {
   await saveLeaderboardScore();
   await loadLeaderboard();
