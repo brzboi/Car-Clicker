@@ -62,7 +62,7 @@ const canvas=$("game"),ctx=canvas.getContext("2d");
 const W=1000,H=600,LAP_LENGTH=10000,LAPS=3;
 const keys={};
 
-// Keep this order matched to the cars array in game.js so selectedCar loads correctly.
+// Keep this order matched to the cars array in game.js.
 const cars=[
  {name:"BMW M4",garage:"Performance",image:"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1000"},
  {name:"Toyota Supra",garage:"Performance",image:"https://commons.wikimedia.org/wiki/Special:FilePath/2023_Toyota_Supra.jpg"},
@@ -96,7 +96,6 @@ const cars=[
  {name:"Ferrari F40",garage:"Classic",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Ferrari_F40.jpg"},
  {name:"Honda Civic Type R FK8",garage:"Classic",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Honda_CIVIC_TYPE_R_%28FK8%29.jpg"},
  {name:"Subaru Impreza WRX STI",garage:"Classic",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Subaru_WRX_STI.jpg"},
- // Extra race choice: green Mk2 Focus RS, not inserted into the main game's save indexes.
  {name:"Green Ford Focus RS Mk2",garage:"Classic • Extra",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Ford_Focus_RS_Mk_II_IMG_2508.jpg"}
 ];
 
@@ -104,18 +103,21 @@ let save={};
 try{save=JSON.parse(localStorage.getItem("carClickerSave")||"{}")}catch(e){}
 let selectedIndex=Math.min(cars.length-1,Math.max(0,Number(save.selectedCar)||0));
 let car=cars[selectedIndex],carImage=new Image();
-carImage.crossOrigin="anonymous";
+
 function loadCar(index){
  selectedIndex=Math.max(0,Math.min(cars.length-1,index));
  car=cars[selectedIndex];
  carImage=new Image();
- carImage.crossOrigin="anonymous";
  carImage.onload=draw;
- carImage.onerror=draw;
+ carImage.onerror=()=>{
+  $("message").textContent="Photo unavailable for "+car.name+" — showing the backup car graphic.";
+  draw();
+ };
  carImage.src=car.image;
  $("carChoice").value=String(selectedIndex);
  draw();
 }
+
 cars.forEach((c,i)=>{
  const option=document.createElement("option");
  option.value=i;
@@ -125,12 +127,14 @@ cars.forEach((c,i)=>{
 
 let speed=0,progress=0,time=0,playerX=0,lateralVelocity=0;
 let offTrack=false,running=false,finished=false,last=0;
+
 function makeRivals(){return[
  {progress:450,speed:174,lane:-.58,color:"#e33b32",phase:1.2},
  {progress:800,speed:183,lane:.5,color:"#2688ed",phase:2.7},
  {progress:100,speed:191,lane:.08,color:"#f4d33d",phase:4.1}
 ]}
 let rivals=makeRivals();
+
 function reset(){
  speed=0;progress=0;time=0;playerX=0;lateralVelocity=0;offTrack=false;
  running=false;finished=false;rivals=makeRivals();
@@ -138,59 +142,95 @@ function reset(){
  $("position").textContent="1";$("timer").textContent="0.0";
  $("message").textContent="Ready? Start your engines!";draw();
 }
-function curveAt(d){return Math.sin(d/1800)*125+Math.sin(d/4200)*55+Math.sin(d/760)*15}
+
+function curveAt(d){
+ return Math.sin(d/1800)*125+Math.sin(d/4200)*55+Math.sin(d/760)*15;
+}
+
 function road(){
- const sky=ctx.createLinearGradient(0,0,0,310);sky.addColorStop(0,"#5aa7df");sky.addColorStop(1,"#d7e9ef");
+ const sky=ctx.createLinearGradient(0,0,0,310);
+ sky.addColorStop(0,"#5aa7df");sky.addColorStop(1,"#d7e9ef");
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,310);
  ctx.fillStyle="#43843b";ctx.fillRect(0,280,W,H-280);
- // distant hills
+
  ctx.fillStyle="#466e42";ctx.beginPath();ctx.moveTo(0,300);
  for(let x=0;x<=W;x+=18)ctx.lineTo(x,245+Math.sin(x*.012)*27+Math.sin(x*.027)*9);
  ctx.lineTo(W,390);ctx.lineTo(0,390);ctx.fill();
- // distant grandstands
+
  ctx.fillStyle="#64748b";ctx.fillRect(30,250,155,35);ctx.fillRect(815,250,150,35);
- ctx.fillStyle="#dbeafe";for(let x=40;x<180;x+=15)ctx.fillRect(x,255,7,20);for(let x=825;x<960;x+=15)ctx.fillRect(x,255,7,20);
- // perspective road and kerbs
+ ctx.fillStyle="#dbeafe";
+ for(let x=40;x<180;x+=15)ctx.fillRect(x,255,7,20);
+ for(let x=825;x<960;x+=15)ctx.fillRect(x,255,7,20);
+
  for(let i=40;i>=0;i--){
   const y=300+i*7.5,ny=y+7.5;
   const c1=curveAt(progress+i*105),c2=curveAt(progress+(i+1)*105);
   const width=70+i*7.25,nw=70+(i+1)*7.25;
   const x=W/2+c1-playerX*width*.58,nx=W/2+c2-playerX*nw*.58;
+
   ctx.fillStyle=Math.floor((i+Math.floor(progress/150))%2)===0?"#fff":"#e52c2c";
-  ctx.beginPath();ctx.moveTo(x-width*1.14,y);ctx.lineTo(x+width*1.14,y);ctx.lineTo(nx+nw*1.14,ny);ctx.lineTo(nx-nw*1.14,ny);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-width*1.14,y);ctx.lineTo(x+width*1.14,y);
+  ctx.lineTo(nx+nw*1.14,ny);ctx.lineTo(nx-nw*1.14,ny);ctx.fill();
+
   ctx.fillStyle=(i%2===0)?"#414449":"#45484d";
-  ctx.beginPath();ctx.moveTo(x-width,y);ctx.lineTo(x+width,y);ctx.lineTo(nx+nw,ny);ctx.lineTo(nx-nw,ny);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-width,y);ctx.lineTo(x+width,y);
+  ctx.lineTo(nx+nw,ny);ctx.lineTo(nx-nw,ny);ctx.fill();
+
   ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(x-width*.94,y);ctx.lineTo(nx-nw*.94,ny);ctx.moveTo(x+width*.94,y);ctx.lineTo(nx+nw*.94,ny);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x-width*.94,y);ctx.lineTo(nx-nw*.94,ny);
+  ctx.moveTo(x+width*.94,y);ctx.lineTo(nx+nw*.94,ny);ctx.stroke();
+
   if(i%4===0){ctx.fillStyle="rgba(255,255,255,.8)";ctx.fillRect(x-2,y,4,8)}
  }
- // trees and trackside boards
+
  for(let i=0;i<13;i++){
-  const y=220+i*25;for(const x of [65,935]){
+  const y=220+i*25;
+  for(const x of [65,935]){
    ctx.fillStyle="#60452c";ctx.fillRect(x-4,y,8,25);
-   ctx.fillStyle=i%2?"#17612d":"#1b7133";ctx.beginPath();ctx.arc(x,y-5,18,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=i%2?"#17612d":"#1b7133";
+   ctx.beginPath();ctx.arc(x,y-5,18,0,Math.PI*2);ctx.fill();
   }
  }
 }
+
 function drawFallbackCar(x,y,w,h,color){
- ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();ctx.ellipse(x,y+h*.38,w*.65,h*.14,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#111";ctx.fillRect(x-w*.5,y-h*.08,w*.18,h*.43);ctx.fillRect(x+w*.32,y-h*.08,w*.18,h*.43);
- ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x-w*.43,y+h*.38);ctx.lineTo(x-w*.48,y-h*.12);ctx.lineTo(x-w*.28,y-h*.5);ctx.lineTo(x+w*.28,y-h*.5);ctx.lineTo(x+w*.48,y-h*.12);ctx.lineTo(x+w*.43,y+h*.38);ctx.closePath();ctx.fill();
+ ctx.fillStyle="rgba(0,0,0,.4)";
+ ctx.beginPath();ctx.ellipse(x,y+h*.38,w*.65,h*.14,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#111";
+ ctx.fillRect(x-w*.5,y-h*.08,w*.18,h*.43);
+ ctx.fillRect(x+w*.32,y-h*.08,w*.18,h*.43);
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.moveTo(x-w*.43,y+h*.38);ctx.lineTo(x-w*.48,y-h*.12);
+ ctx.lineTo(x-w*.28,y-h*.5);ctx.lineTo(x+w*.28,y-h*.5);
+ ctx.lineTo(x+w*.48,y-h*.12);ctx.lineTo(x+w*.43,y+h*.38);
+ ctx.closePath();ctx.fill();
  ctx.fillStyle="#182b40";ctx.fillRect(x-w*.27,y-h*.37,w*.54,h*.24);
- ctx.fillStyle="#ff2929";ctx.fillRect(x-w*.4,y+h*.16,w*.2,h*.1);ctx.fillRect(x+w*.2,y+h*.16,w*.2,h*.1);
+ ctx.fillStyle="#ff2929";
+ ctx.fillRect(x-w*.4,y+h*.16,w*.2,h*.1);
+ ctx.fillRect(x+w*.2,y+h*.16,w*.2,h*.1);
 }
+
 function drawPhoto(img,x,y,maxW,maxH){
  const ratio=img.naturalWidth/img.naturalHeight;
- let w=maxW,h=w/ratio;if(h>maxH){h=maxH;w=h*ratio}
- ctx.save();ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=18;ctx.shadowOffsetY=8;
- ctx.drawImage(img,x-w/2,y-h/2,w,h);ctx.restore();
+ let w=maxW,h=w/ratio;
+ if(h>maxH){h=maxH;w=h*ratio}
+ ctx.save();
+ ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=18;ctx.shadowOffsetY=8;
+ ctx.drawImage(img,x-w/2,y-h/2,w,h);
+ ctx.restore();
 }
+
 function drawPlayer(){
- if(carImage.complete&&carImage.naturalWidth>0)drawPhoto(carImage,W/2,H-112,245,190);
- else drawFallbackCar(W/2,H-115,145,165,"#842cff");
+ if(carImage.complete&&carImage.naturalWidth>0){
+  drawPhoto(carImage,W/2,H-112,245,190);
+ }else{
+  drawFallbackCar(W/2,H-115,145,165,"#842cff");
+ }
 }
+
 function drawRivals(){
- rivals.forEach((r)=>{
+ rivals.forEach(r=>{
   let ahead=r.progress-progress;
   if(ahead<0)ahead+=LAP_LENGTH*LAPS;
   if(ahead>7200)return;
@@ -200,47 +240,108 @@ function drawRivals(){
   if(y>90)drawFallbackCar(x,y,58,76,r.color);
  });
 }
+
 function draw(){
  road();drawRivals();drawPlayer();
  ctx.fillStyle="rgba(0,0,0,.58)";ctx.fillRect(12,12,300,52);
- ctx.fillStyle="#fff";ctx.font="bold 18px Arial";ctx.fillText("🏁 "+car.name,24,44);
- if(offTrack){ctx.fillStyle="#ffdf48";ctx.font="bold 25px Arial";ctx.fillText("OFF TRACK!",W/2-70,100)}
- if(!running&&!finished){ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="bold 34px Arial";ctx.fillText("READY TO RACE?",W/2-145,H/2)}
- if(finished){ctx.fillStyle="rgba(0,0,0,.48)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#ffce42";ctx.font="bold 42px Arial";ctx.fillText("RACE FINISHED!",W/2-175,H/2)}
+ ctx.fillStyle="#fff";ctx.font="bold 18px Arial";
+ ctx.fillText("🏁 "+car.name,24,44);
+
+ if(offTrack){
+  ctx.fillStyle="#ffdf48";ctx.font="bold 25px Arial";
+  ctx.fillText("OFF TRACK!",W/2-70,100);
+ }
+ if(!running&&!finished){
+  ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#fff";ctx.font="bold 34px Arial";
+  ctx.fillText("READY TO RACE?",W/2-145,H/2);
+ }
+ if(finished){
+  ctx.fillStyle="rgba(0,0,0,.48)";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#ffce42";ctx.font="bold 42px Arial";
+  ctx.fillText("RACE FINISHED!",W/2-175,H/2);
+ }
 }
+
 function update(dt){
  if(!running||finished)return;
- time+=dt;const difficulty=Number($("difficulty").value);
- if(keys.ArrowUp||keys.KeyW)speed+=112*dt;else speed-=13*dt;
+ time+=dt;
+ const difficulty=Number($("difficulty").value);
+
+ if(keys.ArrowUp||keys.KeyW)speed+=112*dt;
+ else speed-=13*dt;
  if(keys.ArrowDown||keys.KeyS)speed-=205*dt;
  speed=Math.max(0,Math.min(260*difficulty,speed));
- let input=0;if(keys.ArrowLeft||keys.KeyA)input-=1;if(keys.ArrowRight||keys.KeyD)input+=1;
- const speedFactor=Math.max(.25,speed/125),handbrake=!!keys.Space;
+
+ let input=0;
+ if(keys.ArrowLeft||keys.KeyA)input-=1;
+ if(keys.ArrowRight||keys.KeyD)input+=1;
+
+ const speedFactor=Math.max(.25,speed/125);
+ const handbrake=!!keys.Space;
  lateralVelocity+=input*2.45*speedFactor*dt;
  lateralVelocity*=Math.pow(handbrake?.42:.075,dt);
  playerX+=lateralVelocity*dt;
- const curve=Math.cos(progress/1800)*.65+Math.cos(progress/4200)*.3+Math.cos(progress/760)*.08;
+
+ const curve=Math.cos(progress/1800)*.65+
+              Math.cos(progress/4200)*.3+
+              Math.cos(progress/760)*.08;
  if(speed>25)playerX-=curve*(speed/240)*dt*.42;
+
  offTrack=Math.abs(playerX)>.82;
- if(offTrack){speed=Math.max(0,speed-95*dt);lateralVelocity*=.92}
+ if(offTrack){
+  speed=Math.max(0,speed-95*dt);
+  lateralVelocity*=.92;
+ }
  playerX=Math.max(-1.25,Math.min(1.25,playerX));
  progress+=speed*dt*4.1;
- // Each rival has its own speed and progress; they do not copy or follow the player.
- rivals.forEach(r=>{r.progress+=r.speed*difficulty*dt*4.1});
+
+ // Rivals race independently; they do not follow the player.
+ rivals.forEach(r=>{
+  r.progress+=r.speed*difficulty*dt*4.1;
+ });
+
  const lap=Math.min(LAPS,Math.floor(progress/LAP_LENGTH));
- $("lap").textContent=lap;$("speed").textContent=Math.round(speed*1.4);$("timer").textContent=time.toFixed(1);
+ $("lap").textContent=lap;
+ $("speed").textContent=Math.round(speed*1.4);
+ $("timer").textContent=time.toFixed(1);
  $("position").textContent=1+rivals.filter(r=>r.progress>progress).length;
- $("message").textContent=offTrack?"⚠️ OFF TRACK! Get back on the tarmac!":"🏁 Keep racing!";
- if(lap>=LAPS){finished=true;running=false;speed=0;$("message").textContent="🏆 You finished the race in "+time.toFixed(1)+" seconds!"}
+ $("message").textContent=offTrack?
+  "⚠️ OFF TRACK! Get back on the tarmac!":"🏁 Keep racing!";
+
+ if(lap>=LAPS){
+  finished=true;running=false;speed=0;
+  $("message").textContent="🏆 You finished the race in "+time.toFixed(1)+" seconds!";
+ }
 }
-function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(frame)}
-$("carChoice").addEventListener("change",()=>{loadCar(Number($("carChoice").value));reset();$("message").textContent="Racing with the "+car.name+"!"});
-$("start").onclick=()=>{if(finished)reset();running=true;$("message").textContent="GO GO GO!"};
+
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000||0);
+ last=now;update(dt);draw();requestAnimationFrame(frame);
+}
+
+$("carChoice").addEventListener("change",()=>{
+ loadCar(Number($("carChoice").value));
+ reset();
+ $("message").textContent="Racing with the "+car.name+"!";
+});
+$("start").onclick=()=>{
+ if(finished)reset();
+ running=true;
+ $("message").textContent="GO GO GO!";
+};
 $("reset").onclick=reset;
-window.addEventListener("keydown",e=>{keys[e.code]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault()});
+
+window.addEventListener("keydown",e=>{
+ keys[e.code]=true;
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
+});
 window.addEventListener("keyup",e=>keys[e.code]=false);
 window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>keys[k]=false));
-loadCar(selectedIndex);reset();requestAnimationFrame(frame);
+
+loadCar(selectedIndex);
+reset();
+requestAnimationFrame(frame);
 })();
 </script>
 </body>
