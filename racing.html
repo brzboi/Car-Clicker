@@ -34,7 +34,7 @@ button,select{padding:12px 18px;border:0;border-radius:8px;background:#ffbd16;fo
 </div>
 <select id="difficulty">
 <option value="0.8">Easy</option>
-<option value="1">Medium</option>
+<option value="1" selected>Medium</option>
 <option value="1.2">Hard</option>
 </select>
 <button id="start">START RACE</button>
@@ -43,14 +43,13 @@ button,select{padding:12px 18px;border:0;border-radius:8px;background:#ffbd16;fo
 <canvas id="game" width="1000" height="600"></canvas>
 <p>W / ↑ accelerate · S / ↓ brake · A / ← left · D / → right</p>
 </main>
-
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
 const canvas=$("game"),ctx=canvas.getContext("2d");
 const W=1000,H=600;
-let save={};
-try{save=JSON.parse(localStorage.getItem("carClickerSave")||"{}")}catch(e){}
+const LAP_LENGTH=10000,LAPS=3;
+const keys={};
 
 const cars=[
 {name:"BMW M4",image:"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=900"},
@@ -63,29 +62,29 @@ const cars=[
 {name:"Audi R8",image:"https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?w=900"}
 ];
 
+let save={};
+try{save=JSON.parse(localStorage.getItem("carClickerSave")||"{}")}catch(e){}
 let selected=Math.max(0,Number(save.selectedCar)||0);
 let car=cars[selected]||cars[0];
 let carImage=new Image();
-carImage.crossOrigin="anonymous";
 carImage.src=car.image;
 
-const keys={};
 let speed=0,steer=0,progress=0,time=0;
 let running=false,finished=false,last=0;
-const laps=3,lapLength=10000;
 
-let rivals=[
-{progress:400,x:-.5,speed:175,color:"#e33b32"},
-{progress:700,x:.5,speed:185,color:"#2688ed"},
-{progress:100,x:0,speed:195,color:"#f4d33d"}
-];
+function makeRivals(){
+ return [
+  {progress:450,lane:-.55,speed:175,color:"#e33b32",phase:0},
+  {progress:800,lane:.45,speed:185,color:"#2688ed",phase:2},
+  {progress:100,lane:0,speed:195,color:"#f4d33d",phase:4}
+ ];
+}
+let rivals=makeRivals();
 
 function reset(){
  speed=0;steer=0;progress=0;time=0;
  running=false;finished=false;
- rivals[0].progress=400;
- rivals[1].progress=700;
- rivals[2].progress=100;
+ rivals=makeRivals();
  $("lap").textContent=0;
  $("speed").textContent=0;
  $("position").textContent=1;
@@ -110,32 +109,30 @@ function road(){
  ctx.lineTo(x,240+Math.sin(x*.013)*35);
  ctx.lineTo(W,400);ctx.lineTo(0,400);ctx.fill();
 
- // Curving closed circuit
+ // Circuit with corners, kerbs and road markings
  for(let i=35;i>=0;i--){
   let y=300+i*8;
-  let bend=Math.sin((progress/lapLength)*Math.PI*2+i*.065)*115;
+  let bend=Math.sin(progress/LAP_LENGTH*Math.PI*2+i*.065)*115;
+  let nextBend=Math.sin(progress/LAP_LENGTH*Math.PI*2+(i+1)*.065)*115;
   let width=120+i*10;
   let x=W/2+bend-steer*25;
-  let nextBend=Math.sin((progress/lapLength)*Math.PI*2+(i+1)*.065)*115;
   let nextX=W/2+nextBend-steer*25;
-  let nextY=y+8;
-  let nextWidth=width+10;
   let stripe=Math.floor((i+progress/200)%2);
 
   ctx.fillStyle=stripe?"#fff":"#ed3434";
   ctx.beginPath();
   ctx.moveTo(x-width*1.15,y);
   ctx.lineTo(x+width*1.15,y);
-  ctx.lineTo(nextX+nextWidth*1.15,nextY);
-  ctx.lineTo(nextX-nextWidth*1.15,nextY);
+  ctx.lineTo(nextX+(width+10)*1.15,y+8);
+  ctx.lineTo(nextX-(width+10)*1.15,y+8);
   ctx.fill();
 
   ctx.fillStyle="#55595d";
   ctx.beginPath();
   ctx.moveTo(x-width,y);
   ctx.lineTo(x+width,y);
-  ctx.lineTo(nextX+nextWidth,nextY);
-  ctx.lineTo(nextX-nextWidth,nextY);
+  ctx.lineTo(nextX+width+10,y+8);
+  ctx.lineTo(nextX-width-10,y+8);
   ctx.fill();
 
   if(i%5===0){
@@ -143,6 +140,7 @@ function road(){
    ctx.fillRect(x-width*.02,y,Math.max(2,width*.04),8);
   }
  }
+
  // Grandstands
  ctx.fillStyle="#777";
  ctx.fillRect(20,210,150,55);
@@ -156,10 +154,14 @@ function road(){
 
 function drawCar(x,y,w,h,color){
  ctx.fillStyle="rgba(0,0,0,.35)";
- ctx.beginPath();ctx.ellipse(x,y+h*.4,w*.65,h*.16,0,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();
+ ctx.ellipse(x,y+h*.4,w*.65,h*.16,0,0,Math.PI*2);
+ ctx.fill();
+
  ctx.fillStyle="#111";
  ctx.fillRect(x-w*.5,y-h*.1,w*.18,h*.45);
  ctx.fillRect(x+w*.32,y-h*.1,w*.18,h*.45);
+
  ctx.fillStyle=color;
  ctx.beginPath();
  ctx.moveTo(x-w*.43,y+h*.38);
@@ -168,7 +170,9 @@ function drawCar(x,y,w,h,color){
  ctx.lineTo(x+w*.28,y-h*.5);
  ctx.lineTo(x+w*.48,y-h*.12);
  ctx.lineTo(x+w*.43,y+h*.38);
- ctx.closePath();ctx.fill();
+ ctx.closePath();
+ ctx.fill();
+
  ctx.fillStyle="#182b40";
  ctx.fillRect(x-w*.27,y-h*.37,w*.54,h*.24);
  ctx.fillStyle="#ff2929";
@@ -176,8 +180,7 @@ function drawCar(x,y,w,h,color){
  ctx.fillRect(x+w*.2,y+h*.16,w*.2,h*.1);
 }
 
-function playerCar(){
- // Rear chase view: use the selected car image if it loads.
+function drawPlayer(){
  if(carImage.complete&&carImage.naturalWidth>0){
   ctx.drawImage(carImage,W/2-100,H-230,200,190);
  }else{
@@ -185,19 +188,27 @@ function playerCar(){
  }
 }
 
+function drawRivals(){
+ rivals.forEach(r=>{
+  // Their positions are based on their own progress, never the player's steering.
+  let ahead=r.progress-progress;
+  if(ahead<0)ahead+=LAP_LENGTH*LAPS;
+  if(ahead>7000)return;
+
+  let distanceAhead=ahead;
+  let y=390-Math.min(300,distanceAhead*.035);
+  let trackBend=Math.sin((progress+distanceAhead)/LAP_LENGTH*Math.PI*2)*115;
+  let x=W/2+trackBend+r.lane*145;
+  if(y>90)drawCar(x,y,55,75,r.color);
+ });
+}
+
 function draw(){
  road();
- // Opponent cars approaching in the distance
- rivals.forEach((r,i)=>{
-  let ahead=r.progress-progress;
-  if(ahead<0)ahead+=lapLength*laps;
-  let y=390-Math.min(300,ahead*.035);
-  let x=W/2+r.x*200;
-  if(y>100)drawCar(x,y,55,75,r.color);
- });
- playerCar();
+ drawRivals();
+ drawPlayer();
  ctx.fillStyle="rgba(0,0,0,.45)";
- ctx.fillRect(12,12,210,42);
+ ctx.fillRect(12,12,230,42);
  ctx.fillStyle="white";
  ctx.font="bold 19px Arial";
  ctx.fillText("🏁 "+car.name,24,40);
@@ -207,6 +218,7 @@ function update(dt){
  if(!running||finished)return;
  time+=dt;
  let difficulty=Number($("difficulty").value);
+
  if(keys.ArrowUp||keys.KeyW)speed+=110*dt;
  else speed-=35*dt;
  if(keys.ArrowDown||keys.KeyS)speed-=160*dt;
@@ -218,15 +230,19 @@ function update(dt){
  steer=Math.max(-1.5,Math.min(1.5,steer));
 
  progress+=speed*dt*4;
- rivals.forEach(r=>r.progress+=r.speed*difficulty*dt*4);
 
- let lap=Math.min(3,Math.floor(progress/lapLength));
+ // Independent AI racers: each follows its own lane and speed.
+ rivals.forEach(r=>{
+  r.progress+=r.speed*difficulty*dt*4;
+ });
+
+ let lap=Math.min(LAPS,Math.floor(progress/LAP_LENGTH));
  $("lap").textContent=lap;
  $("speed").textContent=Math.round(speed*1.4);
  $("timer").textContent=time.toFixed(1);
  $("position").textContent=1+rivals.filter(r=>r.progress>progress).length;
 
- if(lap>=3){
+ if(lap>=LAPS){
   finished=true;running=false;speed=0;
   $("message").textContent="🏆 RACE FINISHED! Well done!";
  }
