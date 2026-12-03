@@ -7,332 +7,240 @@
 <title>Car Clicker Racing</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10151d;color:white;font-family:Arial;text-align:center}
+body{margin:0;background:#10151d;color:#fff;font-family:Arial,sans-serif;text-align:center}
 header{background:#080c12;padding:14px;border-bottom:3px solid #ffbd16}
-h1{color:#ffbd16;margin:5px}
+h1{color:#ffbd16;margin:5px;font-size:clamp(22px,4vw,34px)}
 a{color:#ffbd16}
 main{max-width:1100px;margin:auto;padding:12px}
-canvas{width:100%;background:#43843b;border:3px solid #555;border-radius:10px}
-.stats{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;margin:12px}
-.stat{background:#253142;padding:12px;border-radius:8px}
-button,select{padding:12px 18px;border:0;border-radius:8px;background:#ffbd16;font-weight:bold;margin:5px;cursor:pointer}
-#message{color:#ffce42;font-size:19px;font-weight:bold;min-height:28px}
+.controls{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px;margin:12px auto}
+select,button{padding:12px 16px;border:0;border-radius:8px;background:#ffbd16;color:#171717;font-weight:bold;margin:3px;cursor:pointer}
+select{max-width:95%}
+button:hover,select:hover{filter:brightness(1.08)}
+canvas{display:block;width:100%;height:auto;background:#43843b;border:3px solid #555;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat{background:#253142;padding:12px 5px;border-radius:8px;font-weight:bold}
+.stat span{color:#ffce42}
+#message{color:#ffce42;font-size:19px;font-weight:bold;min-height:28px;margin:10px}
+.help{color:#cbd5e1;font-size:14px;line-height:1.6}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:9px 4px}}
 </style>
 </head>
 <body>
 <header>
 <h1>🏁 CAR CLICKER RACING</h1>
-<p>Race your own garage car!</p>
+<p>Race cars from your full garage!</p>
 <a href="index.html">← Back to garage</a>
 </header>
 <main>
 <div class="stats">
-<div class="stat">LAP: <span id="lap">0</span>/3</div>
-<div class="stat">SPEED: <span id="speed">0</span> MPH</div>
-<div class="stat">POSITION: <span id="position">1</span>/4</div>
-<div class="stat">TIME: <span id="timer">0.0</span>s</div>
+ <div class="stat">LAP: <span id="lap">0</span>/3</div>
+ <div class="stat">SPEED: <span id="speed">0</span> MPH</div>
+ <div class="stat">POSITION: <span id="position">1</span>/4</div>
+ <div class="stat">TIME: <span id="timer">0.0</span>s</div>
 </div>
-<select id="difficulty">
-<option value="0.8">Easy</option>
-<option value="1" selected>Medium</option>
-<option value="1.2">Hard</option>
-</select>
-<button id="start">START RACE</button>
-<button id="reset">RESET</button>
-<div id="message">Get ready to race!</div>
+<div class="controls">
+ <label for="carChoice">YOUR CAR</label>
+ <select id="carChoice" aria-label="Choose racing car"></select>
+ <label for="difficulty">DIFFICULTY</label>
+ <select id="difficulty">
+  <option value="0.82">Easy</option>
+  <option value="1" selected>Medium</option>
+  <option value="1.18">Hard</option>
+ </select>
+ <button id="start">START RACE</button>
+ <button id="reset">RESET</button>
+</div>
+<div id="message">Choose your car and get ready!</div>
 <canvas id="game" width="1000" height="600"></canvas>
-<p>W / ↑ accelerate · S / ↓ brake · A / ← left · D / → right · Space: handbrake</p>
+<p class="help">W / ↑ accelerate · S / ↓ brake · A / ← steer left · D / → steer right · Space: handbrake</p>
+<p class="help">Your selected garage car loads automatically. Use the car selector to try another car in Racing Mode.</p>
 </main>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const canvas=$("game");
-const ctx=canvas.getContext("2d");
-const W=1000,H=600;
-const LAP_LENGTH=10000,LAPS=3;
+const canvas=$("game"),ctx=canvas.getContext("2d");
+const W=1000,H=600,LAP_LENGTH=10000,LAPS=3;
 const keys={};
 
+// Keep this order matched to the cars array in game.js so selectedCar loads correctly.
 const cars=[
-{name:"BMW M4",image:"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=900"},
-{name:"Toyota Supra",image:"https://images.unsplash.com/photo-1621993202323-f438eec934ff?w=900"},
-{name:"Nissan GT-R",image:"https://images.unsplash.com/photo-1614200187524-dc4b892acf16?w=900"},
-{name:"Lamborghini Huracan",image:"https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=900"},
-{name:"Porsche 911",image:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900"},
-{name:"McLaren 720S",image:"https://images.unsplash.com/photo-1621135802920-133df287f89c?w=900"},
-{name:"Ferrari 488",image:"https://images.unsplash.com/photo-1592198084033-aade902d1aae?w=900"},
-{name:"Audi R8",image:"https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?w=900"}
+ {name:"BMW M4",garage:"Performance",image:"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1000"},
+ {name:"Toyota Supra",garage:"Performance",image:"https://commons.wikimedia.org/wiki/Special:FilePath/2023_Toyota_Supra.jpg"},
+ {name:"Nissan GT-R",garage:"Performance",image:"https://commons.wikimedia.org/wiki/Special:FilePath/2017_Nissan_GT-R.jpg"},
+ {name:"Lamborghini Huracán",garage:"Supercar",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Lamborghini_Huracan.jpg"},
+ {name:"Porsche 911 GT3 RS",garage:"Performance",image:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Porsche_911_GT3_RS_%282022%29_1X7A7164.jpg/1280px-Porsche_911_GT3_RS_%282022%29_1X7A7164.jpg"},
+ {name:"McLaren 720S",garage:"Supercar",image:"https://commons.wikimedia.org/wiki/Special:FilePath/2018_Mclaren_720S.jpg"},
+ {name:"Ferrari 488",garage:"Supercar",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Ferrari_488_GT3.jpg"},
+ {name:"Purple Audi R8 (CC)",garage:"Supercar",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Audi_R8_V10.jpg"},
+ {name:"Mercedes-AMG GT R",garage:"Supercar",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes-AMG_GT_R.jpg"},
+ {name:"Lamborghini Aventador SVJ",garage:"Supercar",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Lamborghini_Aventador_SVJ.jpg"},
+ {name:"Porsche 918 Spyder",garage:"Supercar",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Porsche_918_Spyder.jpg"},
+ {name:"Koenigsegg Jesko",garage:"Supercar",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Koenigsegg_Jesko.jpg"},
+ {name:"McLaren P1",garage:"Supercar",image:"https://commons.wikimedia.org/wiki/Special:FilePath/McLaren_P1.jpg"},
+ {name:"Bugatti Chiron",garage:"Supercar",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Bugatti_Chiron.jpg"},
+ {name:"BMW M3 Competition",garage:"Performance",image:"https://commons.wikimedia.org/wiki/Special:FilePath/BMW_M3.jpg"},
+ {name:"Mercedes-AMG A45",garage:"Performance",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes_A45_AMG.jpg"},
+ {name:"Volkswagen Golf R Mk7",garage:"Performance",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Golf_R_mk7_side_view.jpg"},
+ {name:"BMW M140i",garage:"Performance",image:"https://commons.wikimedia.org/wiki/Special:FilePath/2017_BMW_M140i.jpg"},
+ {name:"Ford Focus RS Mk3",garage:"Performance",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Ford_Focus_RS.jpg"},
+ {name:"Audi S3",garage:"Performance",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Audi_S3.jpg"},
+ {name:"Toyota GR Yaris",garage:"Performance",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Toyota_GR_Yaris.jpg"},
+ {name:"Golf GTI Clubsport",garage:"Performance",image:"https://commons.wikimedia.org/wiki/Special:FilePath/VW_Golf_VIII_GTI_Clubsport.jpg"},
+ {name:"Nissan 370Z Nismo",garage:"Performance",image:"https://commons.wikimedia.org/wiki/Special:FilePath/2017_Nissan_370Z_Nismo.jpg"},
+ {name:"Ford Focus ST225",garage:"Classic",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Ford_Focus_ST_Facelift.JPG"},
+ {name:"Audi RS3 (1st Gen 8P)",garage:"Classic",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Audi_RS3_%288PA%29_2013-07-17_16.13.00.jpg"},
+ {name:"Mitsubishi Evo 9",garage:"Classic",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Lancer_Evo_IX.jpg"},
+ {name:"Nissan Skyline R34 GT-R",garage:"Classic",image:"https://commons.wikimedia.org/wiki/Special:FilePath/1999_Nissan_Skyline_GT-R.jpg"},
+ {name:"Mazda RX-7 FD",garage:"Classic",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Mazda-RX-7-FD.jpg"},
+ {name:"Honda NSX",garage:"Classic",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Honda_NSX.jpg"},
+ {name:"Ferrari F40",garage:"Classic",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Ferrari_F40.jpg"},
+ {name:"Honda Civic Type R FK8",garage:"Classic",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Honda_CIVIC_TYPE_R_%28FK8%29.jpg"},
+ {name:"Subaru Impreza WRX STI",garage:"Classic",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Subaru_WRX_STI.jpg"},
+ // Extra race choice: green Mk2 Focus RS, not inserted into the main game's save indexes.
+ {name:"Green Ford Focus RS Mk2",garage:"Classic • Extra",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Ford_Focus_RS_Mk_II_IMG_2508.jpg"}
 ];
 
 let save={};
 try{save=JSON.parse(localStorage.getItem("carClickerSave")||"{}")}catch(e){}
-let selected=Math.max(0,Number(save.selectedCar)||0);
-let car=cars[selected]||cars[0];
-let carImage=new Image();
-carImage.src=car.image;
-
-let speed=0,steer=0,progress=0,time=0;
-let playerX=0,lateralVelocity=0;
-let grip=1,offTrack=false,currentCurve=0;
-let running=false,finished=false,last=0;
-
-function makeRivals(){
- return [
-  {progress:450,speed:175,lane:-.55,color:"#e33b32"},
-  {progress:800,speed:185,lane:.45,color:"#2688ed"},
-  {progress:100,speed:195,lane:0,color:"#f4d33d"}
- ];
-}
-let rivals=makeRivals();
-
-function reset(){
- speed=0;steer=0;progress=0;time=0;
- playerX=0;lateralVelocity=0;grip=1;offTrack=false;
- running=false;finished=false;
- rivals=makeRivals();
- $("lap").textContent=0;
- $("speed").textContent=0;
- $("position").textContent=1;
- $("timer").textContent="0.0";
- $("message").textContent="Ready? Start your engines!";
+let selectedIndex=Math.min(cars.length-1,Math.max(0,Number(save.selectedCar)||0));
+let car=cars[selectedIndex],carImage=new Image();
+carImage.crossOrigin="anonymous";
+function loadCar(index){
+ selectedIndex=Math.max(0,Math.min(cars.length-1,index));
+ car=cars[selectedIndex];
+ carImage=new Image();
+ carImage.crossOrigin="anonymous";
+ carImage.onload=draw;
+ carImage.onerror=draw;
+ carImage.src=car.image;
+ $("carChoice").value=String(selectedIndex);
  draw();
 }
+cars.forEach((c,i)=>{
+ const option=document.createElement("option");
+ option.value=i;
+ option.textContent=`${c.name} — ${c.garage}`;
+ $("carChoice").appendChild(option);
+});
 
-function curveAt(distance){
- return Math.sin(distance/1800)*125+
-        Math.sin(distance/4200)*55;
+let speed=0,progress=0,time=0,playerX=0,lateralVelocity=0;
+let offTrack=false,running=false,finished=false,last=0;
+function makeRivals(){return[
+ {progress:450,speed:174,lane:-.58,color:"#e33b32",phase:1.2},
+ {progress:800,speed:183,lane:.5,color:"#2688ed",phase:2.7},
+ {progress:100,speed:191,lane:.08,color:"#f4d33d",phase:4.1}
+]}
+let rivals=makeRivals();
+function reset(){
+ speed=0;progress=0;time=0;playerX=0;lateralVelocity=0;offTrack=false;
+ running=false;finished=false;rivals=makeRivals();
+ $("lap").textContent="0";$("speed").textContent="0";
+ $("position").textContent="1";$("timer").textContent="0.0";
+ $("message").textContent="Ready? Start your engines!";draw();
 }
-
+function curveAt(d){return Math.sin(d/1800)*125+Math.sin(d/4200)*55+Math.sin(d/760)*15}
 function road(){
- ctx.fillStyle="#43843b";
- ctx.fillRect(0,0,W,H);
-
- let sky=ctx.createLinearGradient(0,0,0,300);
- sky.addColorStop(0,"#5aa7df");
- sky.addColorStop(1,"#d7e9ef");
- ctx.fillStyle=sky;
- ctx.fillRect(0,0,W,300);
-
- // Hills
- ctx.fillStyle="#466e42";
- ctx.beginPath();
- ctx.moveTo(0,300);
- for(let x=0;x<=W;x+=20)
-  ctx.lineTo(x,245+Math.sin(x*.012)*30);
- ctx.lineTo(W,400);
- ctx.lineTo(0,400);
- ctx.fill();
-
- // Track, kerbs and perspective
+ const sky=ctx.createLinearGradient(0,0,0,310);sky.addColorStop(0,"#5aa7df");sky.addColorStop(1,"#d7e9ef");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,310);
+ ctx.fillStyle="#43843b";ctx.fillRect(0,280,W,H-280);
+ // distant hills
+ ctx.fillStyle="#466e42";ctx.beginPath();ctx.moveTo(0,300);
+ for(let x=0;x<=W;x+=18)ctx.lineTo(x,245+Math.sin(x*.012)*27+Math.sin(x*.027)*9);
+ ctx.lineTo(W,390);ctx.lineTo(0,390);ctx.fill();
+ // distant grandstands
+ ctx.fillStyle="#64748b";ctx.fillRect(30,250,155,35);ctx.fillRect(815,250,150,35);
+ ctx.fillStyle="#dbeafe";for(let x=40;x<180;x+=15)ctx.fillRect(x,255,7,20);for(let x=825;x<960;x+=15)ctx.fillRect(x,255,7,20);
+ // perspective road and kerbs
  for(let i=40;i>=0;i--){
-  let y=300+i*7.5;
-  let ny=y+7.5;
-  let c1=curveAt(progress+i*100);
-  let c2=curveAt(progress+(i+1)*100);
-  let width=75+i*7.2;
-  let nw=75+(i+1)*7.2;
-  let x=W/2+c1-playerX*width*.65;
-  let nx=W/2+c2-playerX*nw*.65;
-
-  ctx.fillStyle=Math.floor((i+progress/180)%2)===0?"#fff":"#e52c2c";
-  ctx.beginPath();
-  ctx.moveTo(x-width*1.13,y);
-  ctx.lineTo(x+width*1.13,y);
-  ctx.lineTo(nx+nw*1.13,ny);
-  ctx.lineTo(nx-nw*1.13,ny);
-  ctx.fill();
-
-  ctx.fillStyle="#414449";
-  ctx.beginPath();
-  ctx.moveTo(x-width,y);
-  ctx.lineTo(x+width,y);
-  ctx.lineTo(nx+nw,ny);
-  ctx.lineTo(nx-nw,ny);
-  ctx.fill();
-
-  ctx.strokeStyle="#fff";
-  ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.moveTo(x-width*.94,y);
-  ctx.lineTo(nx-nw*.94,ny);
-  ctx.moveTo(x+width*.94,y);
-  ctx.lineTo(nx+nw*.94,ny);
-  ctx.stroke();
-
-  if(i%5===0){
-   ctx.fillStyle="rgba(255,255,255,.8)";
-   ctx.fillRect(x-2,y,4,8);
-  }
-
-  if(i%3===0){
-   ctx.fillStyle="#eee";
-   ctx.fillRect(x-width*1.25,y-2,Math.max(3,i*.6),5);
-   ctx.fillRect(x+width*1.2,y-2,Math.max(3,i*.6),5);
+  const y=300+i*7.5,ny=y+7.5;
+  const c1=curveAt(progress+i*105),c2=curveAt(progress+(i+1)*105);
+  const width=70+i*7.25,nw=70+(i+1)*7.25;
+  const x=W/2+c1-playerX*width*.58,nx=W/2+c2-playerX*nw*.58;
+  ctx.fillStyle=Math.floor((i+Math.floor(progress/150))%2)===0?"#fff":"#e52c2c";
+  ctx.beginPath();ctx.moveTo(x-width*1.14,y);ctx.lineTo(x+width*1.14,y);ctx.lineTo(nx+nw*1.14,ny);ctx.lineTo(nx-nw*1.14,ny);ctx.fill();
+  ctx.fillStyle=(i%2===0)?"#414449":"#45484d";
+  ctx.beginPath();ctx.moveTo(x-width,y);ctx.lineTo(x+width,y);ctx.lineTo(nx+nw,ny);ctx.lineTo(nx-nw,ny);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x-width*.94,y);ctx.lineTo(nx-nw*.94,ny);ctx.moveTo(x+width*.94,y);ctx.lineTo(nx+nw*.94,ny);ctx.stroke();
+  if(i%4===0){ctx.fillStyle="rgba(255,255,255,.8)";ctx.fillRect(x-2,y,4,8)}
+ }
+ // trees and trackside boards
+ for(let i=0;i<13;i++){
+  const y=220+i*25;for(const x of [65,935]){
+   ctx.fillStyle="#60452c";ctx.fillRect(x-4,y,8,25);
+   ctx.fillStyle=i%2?"#17612d":"#1b7133";ctx.beginPath();ctx.arc(x,y-5,18,0,Math.PI*2);ctx.fill();
   }
  }
-
- // Trees
- for(let i=0;i<12;i++){
-  let y=210+i*25;
-  let x=i%2===0?65:935;
-  ctx.fillStyle="#60452c";
-  ctx.fillRect(x-4,y,8,25);
-  ctx.fillStyle="#145b2b";
-  ctx.beginPath();
-  ctx.arc(x,y-5,18,0,Math.PI*2);
-  ctx.fill();
- }
 }
-
-function drawCar(x,y,w,h,color){
- ctx.fillStyle="rgba(0,0,0,.35)";
- ctx.beginPath();
- ctx.ellipse(x,y+h*.4,w*.65,h*.16,0,0,Math.PI*2);
- ctx.fill();
-
- ctx.fillStyle="#111";
- ctx.fillRect(x-w*.5,y-h*.1,w*.18,h*.45);
- ctx.fillRect(x+w*.32,y-h*.1,w*.18,h*.45);
-
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.moveTo(x-w*.43,y+h*.38);
- ctx.lineTo(x-w*.48,y-h*.12);
- ctx.lineTo(x-w*.28,y-h*.5);
- ctx.lineTo(x+w*.28,y-h*.5);
- ctx.lineTo(x+w*.48,y-h*.12);
- ctx.lineTo(x+w*.43,y+h*.38);
- ctx.closePath();
- ctx.fill();
-
- ctx.fillStyle="#182b40";
- ctx.fillRect(x-w*.27,y-h*.37,w*.54,h*.24);
- ctx.fillStyle="#ff2929";
- ctx.fillRect(x-w*.4,y+h*.16,w*.2,h*.1);
- ctx.fillRect(x+w*.2,y+h*.16,w*.2,h*.1);
+function drawFallbackCar(x,y,w,h,color){
+ ctx.fillStyle="rgba(0,0,0,.4)";ctx.beginPath();ctx.ellipse(x,y+h*.38,w*.65,h*.14,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#111";ctx.fillRect(x-w*.5,y-h*.08,w*.18,h*.43);ctx.fillRect(x+w*.32,y-h*.08,w*.18,h*.43);
+ ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x-w*.43,y+h*.38);ctx.lineTo(x-w*.48,y-h*.12);ctx.lineTo(x-w*.28,y-h*.5);ctx.lineTo(x+w*.28,y-h*.5);ctx.lineTo(x+w*.48,y-h*.12);ctx.lineTo(x+w*.43,y+h*.38);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#182b40";ctx.fillRect(x-w*.27,y-h*.37,w*.54,h*.24);
+ ctx.fillStyle="#ff2929";ctx.fillRect(x-w*.4,y+h*.16,w*.2,h*.1);ctx.fillRect(x+w*.2,y+h*.16,w*.2,h*.1);
 }
-
+function drawPhoto(img,x,y,maxW,maxH){
+ const ratio=img.naturalWidth/img.naturalHeight;
+ let w=maxW,h=w/ratio;if(h>maxH){h=maxH;w=h*ratio}
+ ctx.save();ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=18;ctx.shadowOffsetY=8;
+ ctx.drawImage(img,x-w/2,y-h/2,w,h);ctx.restore();
+}
 function drawPlayer(){
- if(carImage.complete&&carImage.naturalWidth>0){
-  ctx.drawImage(carImage,W/2-100,H-230,200,190);
- }else{
-  drawCar(W/2,H-110,135,170,"#842cff");
- }
+ if(carImage.complete&&carImage.naturalWidth>0)drawPhoto(carImage,W/2,H-112,245,190);
+ else drawFallbackCar(W/2,H-115,145,165,"#842cff");
 }
-
 function drawRivals(){
- rivals.forEach(r=>{
+ rivals.forEach((r)=>{
   let ahead=r.progress-progress;
   if(ahead<0)ahead+=LAP_LENGTH*LAPS;
-  if(ahead>7000)return;
-  let y=390-Math.min(300,ahead*.035);
-  let bend=curveAt(progress+ahead);
-  let x=W/2+bend+r.lane*145;
-  if(y>90)drawCar(x,y,55,75,r.color);
+  if(ahead>7200)return;
+  const y=395-Math.min(300,ahead*.038);
+  const bend=curveAt(progress+ahead);
+  const x=W/2+bend+r.lane*145+Math.sin(r.progress/900+r.phase)*12;
+  if(y>90)drawFallbackCar(x,y,58,76,r.color);
  });
 }
-
 function draw(){
- road();
- drawRivals();
- drawPlayer();
-
- ctx.fillStyle="rgba(0,0,0,.5)";
- ctx.fillRect(12,12,240,48);
- ctx.fillStyle="white";
- ctx.font="bold 19px Arial";
- ctx.fillText("🏁 "+car.name,24,42);
-
- if(offTrack){
-  ctx.fillStyle="#ffdf48";
-  ctx.font="bold 24px Arial";
-  ctx.fillText("OFF TRACK!",W/2-65,100);
- }
+ road();drawRivals();drawPlayer();
+ ctx.fillStyle="rgba(0,0,0,.58)";ctx.fillRect(12,12,300,52);
+ ctx.fillStyle="#fff";ctx.font="bold 18px Arial";ctx.fillText("🏁 "+car.name,24,44);
+ if(offTrack){ctx.fillStyle="#ffdf48";ctx.font="bold 25px Arial";ctx.fillText("OFF TRACK!",W/2-70,100)}
+ if(!running&&!finished){ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="bold 34px Arial";ctx.fillText("READY TO RACE?",W/2-145,H/2)}
+ if(finished){ctx.fillStyle="rgba(0,0,0,.48)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#ffce42";ctx.font="bold 42px Arial";ctx.fillText("RACE FINISHED!",W/2-175,H/2)}
 }
-
 function update(dt){
  if(!running||finished)return;
-
- time+=dt;
- const difficulty=Number($("difficulty").value);
-
- if(keys.ArrowUp||keys.KeyW)speed+=105*dt;
- else speed-=18*dt;
- if(keys.ArrowDown||keys.KeyS)speed-=190*dt;
- speed=Math.max(0,Math.min(250*difficulty,speed));
-
- let input=0;
- if(keys.ArrowLeft||keys.KeyA)input-=1;
- if(keys.ArrowRight||keys.KeyD)input+=1;
-
- let speedFactor=Math.max(.25,speed/130);
- let handbrake=!!keys.Space;
- grip=handbrake?.65:1;
-
- lateralVelocity+=input*2*speedFactor*dt;
- lateralVelocity*=Math.pow(handbrake?.5:.12,dt);
+ time+=dt;const difficulty=Number($("difficulty").value);
+ if(keys.ArrowUp||keys.KeyW)speed+=112*dt;else speed-=13*dt;
+ if(keys.ArrowDown||keys.KeyS)speed-=205*dt;
+ speed=Math.max(0,Math.min(260*difficulty,speed));
+ let input=0;if(keys.ArrowLeft||keys.KeyA)input-=1;if(keys.ArrowRight||keys.KeyD)input+=1;
+ const speedFactor=Math.max(.25,speed/125),handbrake=!!keys.Space;
+ lateralVelocity+=input*2.45*speedFactor*dt;
+ lateralVelocity*=Math.pow(handbrake?.42:.075,dt);
  playerX+=lateralVelocity*dt;
-
- currentCurve=Math.cos(progress/1800)*.65+
-              Math.cos(progress/4200)*.3;
-
- if(speed>30)playerX-=currentCurve*(speed/230)*dt*.45;
-
+ const curve=Math.cos(progress/1800)*.65+Math.cos(progress/4200)*.3+Math.cos(progress/760)*.08;
+ if(speed>25)playerX-=curve*(speed/240)*dt*.42;
  offTrack=Math.abs(playerX)>.82;
- if(offTrack){
-  speed=Math.max(0,speed-85*dt);
-  lateralVelocity*=.94;
- }
+ if(offTrack){speed=Math.max(0,speed-95*dt);lateralVelocity*=.92}
  playerX=Math.max(-1.25,Math.min(1.25,playerX));
- steer=playerX;
-
- progress+=speed*dt*4;
-
- rivals.forEach(r=>{
-  r.progress+=r.speed*difficulty*dt*4;
- });
-
- let lap=Math.min(LAPS,Math.floor(progress/LAP_LENGTH));
- $("lap").textContent=lap;
- $("speed").textContent=Math.round(speed*1.4);
- $("timer").textContent=time.toFixed(1);
- $("position").textContent=
-  1+rivals.filter(r=>r.progress>progress).length;
-
- $("message").textContent=offTrack?
-  "⚠️ OFF TRACK! Get back on the tarmac!":"🏁 Keep racing!";
-
- if(lap>=LAPS){
-  finished=true;
-  running=false;
-  speed=0;
-  $("message").textContent="🏆 RACE FINISHED!";
- }
+ progress+=speed*dt*4.1;
+ // Each rival has its own speed and progress; they do not copy or follow the player.
+ rivals.forEach(r=>{r.progress+=r.speed*difficulty*dt*4.1});
+ const lap=Math.min(LAPS,Math.floor(progress/LAP_LENGTH));
+ $("lap").textContent=lap;$("speed").textContent=Math.round(speed*1.4);$("timer").textContent=time.toFixed(1);
+ $("position").textContent=1+rivals.filter(r=>r.progress>progress).length;
+ $("message").textContent=offTrack?"⚠️ OFF TRACK! Get back on the tarmac!":"🏁 Keep racing!";
+ if(lap>=LAPS){finished=true;running=false;speed=0;$("message").textContent="🏆 You finished the race in "+time.toFixed(1)+" seconds!"}
 }
-
-function frame(now){
- let dt=Math.min(.05,(now-last)/1000||0);
- last=now;
- update(dt);
- draw();
- requestAnimationFrame(frame);
-}
-
-$("start").onclick=()=>{
- if(finished)reset();
- running=true;
- $("message").textContent="GO GO GO!";
-};
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(frame)}
+$("carChoice").addEventListener("change",()=>{loadCar(Number($("carChoice").value));reset();$("message").textContent="Racing with the "+car.name+"!"});
+$("start").onclick=()=>{if(finished)reset();running=true;$("message").textContent="GO GO GO!"};
 $("reset").onclick=reset;
-
-window.addEventListener("keydown",e=>{
- keys[e.code]=true;
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
-});
+window.addEventListener("keydown",e=>{keys[e.code]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault()});
 window.addEventListener("keyup",e=>keys[e.code]=false);
 window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>keys[k]=false));
-
-reset();
-requestAnimationFrame(frame);
+loadCar(selectedIndex);reset();requestAnimationFrame(frame);
 })();
 </script>
 </body>
