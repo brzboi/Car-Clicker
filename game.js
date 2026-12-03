@@ -992,10 +992,13 @@ accountButton.onclick = async () => {
         throw new Error("Account username not found.");
       }
 
-      localStorage.setItem("carClickerUsername", playerUsername);
-      await loadLeaderboard();
+      // Load the correct account's saved game after login
+await loadFromCloud();
 
-      overlay.remove();
+localStorage.setItem("carClickerUsername", playerUsername);
+await loadLeaderboard();
+
+overlay.remove();
       alert("Welcome, " + playerUsername + "! 🎉");
 
     } catch (error) {
