@@ -364,5 +364,84 @@ a[href="racing.html"]:hover {
 
   .face-button img {
     height: 220px;
+
+    .update-banner {
+  position: relative;
+  overflow: hidden;
+  margin: 25px 0;
+  padding: 22px;
+  border: 1px solid #38345e;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #17152c, #25204b, #101a32);
+  box-shadow: 0 10px 35px #0008;
+}
+
+.update-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.update-tag {
+  color: #70eaff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.update-version {
+  background: #393064;
+  color: white;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.update-banner h2 {
+  margin: 18px 0 8px;
+  color: white;
+  font-size: 23px;
+}
+
+.update-banner p {
+  color: #aaa8c7;
+  margin-bottom: 18px;
+}
+
+.update-features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.update-features div {
+  background: #ffffff0b;
+  border: 1px solid #ffffff12;
+  padding: 12px;
+  border-radius: 10px;
+  color: #70eaff;
+}
+
+.update-features span {
+  color: #eeeeff;
+  font-size: 13px;
+}
+
+.update-bottom {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff20;
+  color: #8582b2;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+@media(max-width:600px) {
+  .update-features {
+    grid-template-columns: 1fr;
   }
 }
+  
+
