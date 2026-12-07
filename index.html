@@ -5,23 +5,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080812">
-
 <title>Classes</title>
-
 <link rel="stylesheet" href="style.css">
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
-
 <div class="app-shell">
 
-  <!-- SIDEBAR -->
   <aside class="sidebar">
-
     <div class="brand">🏁 CAR CLICKER</div>
-
     <p class="sidebar-label">MAIN MENU</p>
 
     <nav class="main-nav">
@@ -32,13 +25,9 @@
       <a class="nav-link racing-link" href="racing.html">🏁 RACING MODE</a>
     </nav>
 
-    <div class="sidebar-bottom">
-      CAR CLICKER • V2.0
-    </div>
-
+    <div class="sidebar-bottom">CAR CLICKER • V2.0</div>
   </aside>
 
-  <!-- MAIN CONTENT -->
   <main class="app-main">
 
     <div class="topbar">
@@ -52,99 +41,80 @@
       <header class="hero">
         <p class="eyebrow">WELCOME BACK, DRIVER</p>
         <h1>CAR CLICKER</h1>
-        <p class="subtitle">
-          Build your garage. Upgrade your ride. Become a legend.
-        </p>
+        <p class="subtitle">Build your garage. Upgrade your ride. Become a legend.</p>
       </header>
 
-      <section class="stats">
+      <!-- OLD-STYLE EXPANDABLE UPDATE BANNER -->
+      <section class="old-update-banner">
+        <button class="old-update-toggle" id="updateToggle"
+                type="button" aria-expanded="false"
+                aria-controls="updateContent">
+          <span>🚨 BIG UPDATE! CAR CLICKER 🏁</span>
+          <span class="update-click-text">
+            CLICK TO OPEN <span id="updateArrow">▼</span>
+          </span>
+        </button>
 
+        <div class="old-update-content" id="updateContent" hidden>
+          <h2>🔥 WHAT'S NEW?</h2>
+          <ul>
+            <li>✨ Brand new Car Clicker dashboard</li>
+            <li>🚗 New garage design and car collections</li>
+            <li>🏎️ Supercar, Performance and Classic garages</li>
+            <li>🔧 Improved upgrade shop design</li>
+            <li>🏆 Updated progression screen</li>
+            <li>🏁 Racing mode still available</li>
+          </ul>
+          <p class="update-footer">MORE UPDATES COMING SOON!</p>
+        </div>
+      </section>
+
+      <section class="stats">
         <div>
           <span>CAR POINTS</span>
           <strong id="score">0</strong>
         </div>
-
         <div>
           <span>PER CLICK</span>
           <strong id="power">1</strong>
         </div>
-
         <div>
           <span>TOTAL CLICKS</span>
           <strong id="clicks">0</strong>
         </div>
-
         <div>
           <span>POINTS PER SECOND</span>
           <strong id="income">0</strong>
         </div>
-
       </section>
 
-      <!-- FEATURED CAR -->
       <section class="click-area">
-
         <div class="section-heading">
           <div>
             <p class="eyebrow">YOUR CURRENT RIDE</p>
             <h2>FEATURED CAR</h2>
           </div>
-
           <span class="live-tag">● READY</span>
         </div>
 
         <p id="status">Your BMW M4 is ready!</p>
 
         <div class="stage" id="stage">
-
-          <button id="faceButton" class="face-button" type="button" aria-label="Click your car">
-
-            <img
-              id="carImage"
-              src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1000"
-              alt="BMW M4">
-
+          <button id="faceButton" class="face-button"
+                  type="button" aria-label="Click your car">
+            <img id="carImage"
+                 src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1000"
+                 alt="BMW M4">
           </button>
-
           <span class="float" id="float"></span>
-
         </div>
 
         <p class="hint">TAP YOUR CAR TO EARN POINTS</p>
-
       </section>
-
-      <!-- UPDATE BANNER -->
-      <section class="update-banner">
-
-        <div class="update-top">
-          <span class="update-tag">LATEST UPDATE</span>
-          <span class="update-version">V2.0</span>
-        </div>
-
-        <h2>🏁 THE GARAGE REVAMP IS HERE!</h2>
-
-        <p>A whole new Car Clicker experience.</p>
-
-        <div class="update-features">
-          <div>✨ <span>Brand new game dashboard</span></div>
-          <div>🚗 <span>Improved garage layout</span></div>
-          <div>🔧 <span>New upgrade shop design</span></div>
-          <div>🏆 <span>Updated progression screen</span></div>
-          <div>🏎️ <span>Racing mode still available</span></div>
-        </div>
-
-        <div class="update-bottom">
-          NEW LOOK • SAME GAME • BIGGER FUTURE
-        </div>
-
-      </section>
-
     </section>
 
     <!-- GARAGE -->
     <section class="screen" id="garageScreen">
-
       <header class="page-heading">
         <p class="eyebrow">YOUR COLLECTION</p>
         <h1>MY GARAGE</h1>
@@ -161,12 +131,10 @@
         <p>Unlock and collect motorbikes!</p>
         <div id="bikeGarage" class="upgrade-list"></div>
       </section>
-
     </section>
 
     <!-- UPGRADES -->
     <section class="screen" id="upgradesScreen">
-
       <header class="page-heading">
         <p class="eyebrow">BUILD A BETTER RIDE</p>
         <h1>UPGRADE SHOP</h1>
@@ -178,7 +146,6 @@
           <h2>🔧 CAR PARTS</h2>
           <span>Improve your points per click</span>
         </div>
-
         <div id="upgrades" class="upgrade-list"></div>
       </section>
 
@@ -187,15 +154,12 @@
           <h2>💰 GARAGE INCOME</h2>
           <span>Earn points every second</span>
         </div>
-
         <div id="incomeUpgrades" class="upgrade-list"></div>
       </section>
-
     </section>
 
     <!-- PROGRESSION -->
     <section class="screen" id="progressScreen">
-
       <header class="page-heading">
         <p class="eyebrow">BECOME A LEGEND</p>
         <h1>PROGRESSION</h1>
@@ -223,50 +187,37 @@
         <button id="reset" class="reset" type="button">Reset Game</button>
         <p class="credit">Car Clicker • Build your dream garage!</p>
       </footer>
-
     </section>
 
   </main>
-
 </div>
 
-<!-- EXISTING GAME -->
 <script src="game.js"></script>
 
-<!-- DASHBOARD NAVIGATION -->
 <script>
 (() => {
-
   const buttons = document.querySelectorAll("[data-screen]");
   const screens = document.querySelectorAll(".screen");
 
   function showScreen(screenId) {
-
     screens.forEach(screen => {
       screen.classList.toggle("active", screen.id === screenId);
     });
 
     buttons.forEach(button => {
-      button.classList.toggle(
-        "active",
-        button.dataset.screen === screenId
-      );
+      button.classList.toggle("active", button.dataset.screen === screenId);
     });
 
-    // Keep the existing upgrade lists visible
     if (screenId === "upgradesScreen") {
       const parts = document.getElementById("upgrades");
       const businesses = document.getElementById("incomeUpgrades");
-
       if (parts) parts.style.display = "grid";
       if (businesses) businesses.style.display = "grid";
     }
 
-    // Move the dynamically created leaderboard into its panel
     if (screenId === "progressScreen") {
       const board = document.getElementById("leaderboard");
       const mount = document.getElementById("leaderboardMount");
-
       if (board && mount && board.parentElement !== mount) {
         mount.appendChild(board);
       }
@@ -281,6 +232,18 @@
     });
   });
 
+  const toggle = document.getElementById("updateToggle");
+  const content = document.getElementById("updateContent");
+  const arrow = document.getElementById("updateArrow");
+
+  if (toggle && content && arrow) {
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!open));
+      content.hidden = open;
+      arrow.textContent = open ? "▼" : "▲";
+    });
+  }
 })();
 </script>
 
