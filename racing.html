@@ -2,8 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Car Clicker Racing</title>
 <style>
 *{box-sizing:border-box}
@@ -55,31 +54,21 @@ canvas{display:block;width:100%;height:auto;background:#43843b;border:3px solid 
 <p class="help">W / ↑ accelerate · S / ↓ brake · A / ← steer left · D / → steer right · Space: handbrake</p>
 <p class="help">Your selected garage car loads automatically. Use the car selector to try another car in Racing Mode.</p>
 </main>
-
 <script>
 (()=>{
-const $=id=>document.getElementById(id);
-const canvas=$("game"),ctx=canvas.getContext("2d");
-const W=1000,H=600,LAP_LENGTH=10000,LAPS=3;
-const keys={};
+const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d"),W=1000,H=600,LAP_LENGTH=10000,LAPS=3,keys={};
 
-// Keep both image files in the same GitHub folder as racing.html.
+// Put car-photos.png and focus-rs-mk2.png beside racing.html in GitHub.
 const carSheet=new Image(),focusRS=new Image();
 let sheetReady=false,rsReady=false;
-
 carSheet.onload=()=>{sheetReady=true;draw()};
-carSheet.onerror=()=>{
- sheetReady=false;
- $("message").textContent="Car photos missing: upload car-photos.png beside racing.html.";
- draw();
-};
-carSheet.src=new URL("./car-photos.png",document.baseURI).href;
-
+carSheet.onerror=()=>{sheetReady=false;$("message").textContent="Car photos missing: upload car-photos.png beside racing.html.";draw()};
+carSheet.src="car-photos.png";
 focusRS.onload=()=>{rsReady=true;draw()};
 focusRS.onerror=()=>{rsReady=false;draw()};
-focusRS.src=new URL("./focus-rs-mk2.png",document.baseURI).href;
+focusRS.src="focus-rs-mk2.png";
 
-// Photo order: left to right, top to bottom.
+// The first 32 pictures are in the same left-to-right, top-to-bottom order as this list.
 const cars=[
 {name:"BMW M4",garage:"Performance",photo:0},
 {name:"Toyota Supra",garage:"Performance",photo:1},
@@ -118,7 +107,6 @@ const cars=[
 
 let save={};
 try{save=JSON.parse(localStorage.getItem("carClickerSave")||"{}")}catch(e){}
-
 let selectedIndex=Math.min(cars.length-1,Math.max(0,Number(save.selectedCar)||0));
 let car=cars[selectedIndex];
 
@@ -150,8 +138,7 @@ let rivals=makeRivals();
 
 function reset(){
  speed=0;progress=0;time=0;playerX=0;lateralVelocity=0;
- offTrack=false;running=false;finished=false;
- rivals=makeRivals();
+ offTrack=false;running=false;finished=false;rivals=makeRivals();
  $("lap").textContent="0";
  $("speed").textContent="0";
  $("position").textContent="1";
@@ -160,13 +147,50 @@ function reset(){
  draw();
 }
 
-// Multiple bends make a winding circuit rather than one straight road.
+function wrappedDistance(a,b){
+ let d=a-b;
+ if(d>LAP_LENGTH/2)d-=LAP_LENGTH;
+ if(d< -LAP_LENGTH/2)d+=LAP_LENGTH;
+ return d;
+}
+
+// A complete 10 km lap: long straights, a fast sweeper, two chicanes
+// and three tighter hairpins. Each corner is a separate section.
+const corners=[
+ {at:850,amp:245,width:390},
+ {at:2050,amp:-185,width:260},
+ {at:2750,amp:205,width:190},
+ {at:3350,amp:-220,width:205},
+ {at:4850,amp:310,width:330},
+ {at:6500,amp:-255,width:520},
+ {at:8050,amp:285,width:250},
+ {at:9250,amp:-155,width:310}
+];
+
 function curveAt(d){
- const lapPos=((d%LAP_LENGTH)+LAP_LENGTH)%LAP_LENGTH;
- return Math.sin(lapPos/1450)*205
-      +Math.sin(lapPos/610)*72
-      +Math.sin(lapPos/2550+1.1)*115
-      +Math.sin(lapPos/330)*22;
+ let offset=0;
+ for(const c of corners){
+  const dist=wrappedDistance(d,c.at);
+  const u=dist/c.width;
+  offset+=c.amp*Math.exp(-u*u*0.5);
+ }
+ return offset;
+}
+
+function elevationAt(d){
+ const hills=[
+  {at:1450,height:34,width:620},
+  {at:3900,height:-25,width:540},
+  {at:5850,height:48,width:700},
+  {at:7350,height:-32,width:460},
+  {at:8750,height:22,width:520}
+ ];
+ let h=0;
+ for(const hill of hills){
+  const u=wrappedDistance(d,hill.at)/hill.width;
+  h+=hill.height*Math.exp(-u*u*0.5);
+ }
+ return h;
 }
 
 function road(){
@@ -175,81 +199,30 @@ function road(){
  sky.addColorStop(1,"#d7e9ef");
  ctx.fillStyle=sky;
  ctx.fillRect(0,0,W,310);
-
  ctx.fillStyle="#43843b";
  ctx.fillRect(0,280,W,H-280);
 
- // Distant hills
  ctx.fillStyle="#466e42";
  ctx.beginPath();
  ctx.moveTo(0,300);
- for(let x=0;x<=W;x+=18){
-  ctx.lineTo(x,245+Math.sin(x*.012)*27+Math.sin(x*.027)*9);
- }
+ for(let x=0;x<=W;x+=18)ctx.lineTo(x,245+Math.sin(x*.012)*27+Math.sin(x*.027)*9);
  ctx.lineTo(W,390);
  ctx.lineTo(0,390);
  ctx.fill();
 
- // Grandstands and spectators
- for(let side=0;side<2;side++){
-  const x=side===0?18:822;
-  ctx.fillStyle="#64748b";
-  ctx.fillRect(x,205,160,62);
-  ctx.fillStyle="#334155";
-  ctx.fillRect(x+7,213,146,45);
+ ctx.fillStyle="#64748b";
+ ctx.fillRect(30,250,155,35);
+ ctx.fillRect(815,250,150,35);
+ ctx.fillStyle="#dbeafe";
+ for(let x=40;x<180;x+=15)ctx.fillRect(x,255,7,20);
+ for(let x=825;x<960;x+=15)ctx.fillRect(x,255,7,20);
 
-  for(let row=0;row<3;row++){
-   for(let seat=0;seat<13;seat++){
-    ctx.fillStyle=(seat+row)%3===0?"#facc15":
-      (seat+row)%3===1?"#e5e7eb":"#ef4444";
-    ctx.fillRect(x+12+seat*10,218+row*12,6,7);
-   }
-  }
-
-  // Safety fence
-  ctx.strokeStyle="#dbeafe";
-  ctx.lineWidth=2;
-  for(let f=0;f<9;f++){
-   ctx.beginPath();
-   ctx.moveTo(x+f*19,198);
-   ctx.lineTo(x+f*19,275);
-   ctx.stroke();
-  }
-  ctx.fillStyle="#cbd5e1";
-  ctx.fillRect(x,268,160,7);
- }
-
- // Pit garages
- ctx.fillStyle="#d1d5db";
- ctx.fillRect(355,222,290,45);
- ctx.fillStyle="#334155";
- ctx.fillRect(365,231,270,27);
-
- for(let g=0;g<6;g++){
-  ctx.fillStyle=g%2?"#64748b":"#94a3b8";
-  ctx.fillRect(372+g*43,234,34,21);
- }
-
- // Start/finish gantry
- ctx.fillStyle="#171b22";
- ctx.fillRect(300,184,400,12);
- ctx.fillRect(315,184,12,91);
- ctx.fillRect(673,184,12,91);
- ctx.fillStyle="#ffbd16";
- ctx.fillRect(455,187,90,6);
-
- for(let light=0;light<5;light++){
-  ctx.fillStyle=light<2?"#ef4444":"#111827";
-  ctx.beginPath();
-  ctx.arc(475+light*13,178,5,0,Math.PI*2);
-  ctx.fill();
- }
-
- // Kerbs, tarmac and track edge lines
  for(let i=40;i>=0;i--){
-  const y=300+i*7.5,ny=y+7.5;
-  const c1=curveAt(progress+i*105);
-  const c2=curveAt(progress+(i+1)*105);
+  const d1=progress+i*105,d2=progress+(i+1)*105;
+  const perspective=(40-i)/40;
+  const y=300+i*7.5-elevationAt(d1)*perspective*.72;
+  const ny=300+(i+1)*7.5-elevationAt(d2)*Math.max(0,perspective-.025)*.72;
+  const c1=curveAt(d1),c2=curveAt(d2);
   const width=70+i*7.25,nw=70+(i+1)*7.25;
   const x=W/2+c1-playerX*width*.58;
   const nx=W/2+c2-playerX*nw*.58;
@@ -285,17 +258,80 @@ function road(){
   }
  }
 
- // Trackside tyre barriers
+ // Grandstands, spectators and safety fencing.
  for(let side=0;side<2;side++){
-  for(let b=0;b<9;b++){
-   const x=side===0?8+b*4:992-b*4;
-   const y=300+b*24;
+  const x=side===0?18:822;
+  ctx.fillStyle="#64748b";
+  ctx.fillRect(x,205,160,62);
+  ctx.fillStyle="#334155";
+  ctx.fillRect(x+7,213,146,45);
+
+  for(let row=0;row<3;row++){
+   for(let seat=0;seat<13;seat++){
+    ctx.fillStyle=(seat+row)%3===0?"#facc15":
+     (seat+row)%3===1?"#e5e7eb":"#ef4444";
+    ctx.fillRect(x+12+seat*10,218+row*12,6,7);
+   }
+  }
+
+  ctx.strokeStyle="#dbeafe";
+  ctx.lineWidth=2;
+  for(let f=0;f<9;f++){
+   ctx.beginPath();
+   ctx.moveTo(x+f*19,198);
+   ctx.lineTo(x+f*19,275);
+   ctx.stroke();
+  }
+  ctx.fillStyle="#cbd5e1";
+  ctx.fillRect(x,268,160,7);
+ }
+
+ // Pit garages.
+ ctx.fillStyle="#d1d5db";
+ ctx.fillRect(355,222,290,45);
+ ctx.fillStyle="#334155";
+ ctx.fillRect(365,231,270,27);
+ for(let g=0;g<6;g++){
+  ctx.fillStyle=g%2?"#64748b":"#94a3b8";
+  ctx.fillRect(372+g*43,234,34,21);
+ }
+
+ // Start/finish gantry and lights.
+ ctx.fillStyle="#171b22";
+ ctx.fillRect(300,184,400,12);
+ ctx.fillRect(315,184,12,91);
+ ctx.fillRect(673,184,12,91);
+ ctx.fillStyle="#ffbd16";
+ ctx.fillRect(455,187,90,6);
+ for(let light=0;light<5;light++){
+  ctx.fillStyle=light<2?"#ef4444":"#111827";
+  ctx.beginPath();
+  ctx.arc(475+light*13,178,5,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // Tyre barriers and gravel traps.
+ for(let side=0;side<2;side++){
+  for(let b=0;b<14;b++){
+   const x=side===0?8+b*3:950+b*3;
+   const y=300+b*21;
    ctx.fillStyle=b%2?"#f8fafc":"#dc2626";
-   ctx.fillRect(x,y,18,9);
+   ctx.fillRect(x,y,24,10);
   }
  }
 
- // Circuit lighting posts
+ ctx.fillStyle="#b7a887";
+ ctx.fillRect(0,410,68,190);
+ ctx.fillRect(932,410,68,190);
+ ctx.strokeStyle="#e7e1d2";
+ ctx.lineWidth=3;
+ for(let n=0;n<12;n++){
+  const yy=420+n*15;
+  ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(68,yy+7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(932,yy+7);ctx.lineTo(1000,yy);ctx.stroke();
+ }
+
+ // Circuit lighting posts.
  for(let side=0;side<2;side++){
   const baseX=side===0?90:910;
   for(let post=0;post<5;post++){
@@ -320,6 +356,28 @@ function road(){
  ctx.fillStyle="#202a36";
  ctx.fillRect(810,285,170,16);
  ctx.fillText("RACE CIRCUIT",824,297);
+
+ // Marshal posts and sponsor boards.
+ for(let side=0;side<2;side++){
+  const sx=side===0?5:955;
+  for(let n=0;n<7;n++){
+   const yy=315+n*38;
+   ctx.fillStyle="#b9bfc5";
+   ctx.fillRect(sx,yy,40,12);
+   ctx.fillStyle=n%2?"#e11d48":"#f8fafc";
+   ctx.fillRect(sx,yy,20,12);
+  }
+ }
+
+ // Painted run-off zones.
+ ctx.fillStyle="rgba(220,38,38,.35)";
+ ctx.fillRect(0,390,95,210);
+ ctx.fillRect(905,390,95,210);
+ ctx.fillStyle="rgba(255,255,255,.18)";
+ for(let n=0;n<12;n++){
+  ctx.fillRect(n*18,400,8,180);
+  ctx.fillRect(785+n*18,400,8,180);
+ }
 }
 
 function drawFallbackCar(x,y,w,h,color){
@@ -351,23 +409,24 @@ function drawFallbackCar(x,y,w,h,color){
 }
 
 function drawPlayer(){
- let img,sx=0,sy=0,sw=192,sh=256;
+ let img,sx=0,sy=0,sw=0,sh=0;
 
  if(car.photo===32){
   img=focusRS;
-  sw=img.naturalWidth;
-  sh=img.naturalHeight;
- }else{
+  if(rsReady){sw=img.naturalWidth;sh=img.naturalHeight;}
+ }else if(sheetReady){
   img=carSheet;
-  sx=(car.photo%8)*192;
-  sy=Math.floor(car.photo/8)*256;
+  const tileW=img.naturalWidth/8;
+  const tileH=img.naturalHeight/4;
+  sx=(car.photo%8)*tileW;
+  sy=Math.floor(car.photo/8)*tileH;
+  sw=tileW;sh=tileH;
  }
 
- if(img&&img.complete&&img.naturalWidth>0){
+ if(img&&img.complete&&img.naturalWidth>0&&sw>0&&sh>0){
   const ratio=sw/sh;
-  let w=245,h=w/ratio;
-  if(h>190){h=190;w=h*ratio}
-
+  let w=250,h=w/ratio;
+  if(h>190){h=190;w=h*ratio;}
   ctx.save();
   ctx.shadowColor="rgba(0,0,0,.5)";
   ctx.shadowBlur=18;
@@ -380,30 +439,26 @@ function drawPlayer(){
 }
 
 function drawRivals(){
- // Overtaken cars remain visible behind the player.
- // No "BEHIND" label and no disappearing when passed.
+ // Rivals remain visible after an overtake, tucked behind the player's car.
  rivals.forEach(r=>{
   const distance=r.progress-progress;
-  const y=Math.max(112,Math.min(548,395-distance*.055));
-  const perspective=Math.max(.48,Math.min(1.18,.55+(y-112)/436*.63));
+  const y=Math.max(125,Math.min(448,395-distance*.045));
+  const perspective=Math.max(.52,Math.min(1.12,.58+(y-125)/323*.54));
   const bend=curveAt(progress+distance);
-  const x=Math.max(85,Math.min(W-85,
-   W/2+(bend-curveAt(progress))*.55+
-   r.lane*150*perspective+
-   Math.sin(r.progress/900+r.phase)*10
+  const x=Math.max(75,Math.min(W-75,
+   W/2+(bend-curveAt(progress))*.48+
+   r.lane*145*perspective+
+   Math.sin(r.progress/850+r.phase)*8
   ));
-
-  drawFallbackCar(x,y,58*perspective,76*perspective,r.color);
+  drawFallbackCar(x,y,62*perspective,80*perspective,r.color);
  });
 }
 
-// Small circuit map in the top-right corner.
 function drawTrackMap(){
  const x=790,y=18;
  ctx.save();
  ctx.fillStyle="rgba(4,10,18,.82)";
  ctx.fillRect(x,y,192,116);
-
  ctx.strokeStyle="#f8fafc";
  ctx.lineWidth=15;
  ctx.lineCap="round";
@@ -415,27 +470,24 @@ function drawTrackMap(){
  ctx.bezierCurveTo(x+182,y+95,x+125,y+105,x+95,y+82);
  ctx.bezierCurveTo(x+62,y+110,x+30,y+105,x+35,y+78);
  ctx.stroke();
-
  ctx.strokeStyle="#e23b32";
  ctx.lineWidth=3;
  ctx.stroke();
-
  const a=(progress/LAP_LENGTH)*Math.PI*2-Math.PI/2;
  ctx.fillStyle="#ffbd16";
  ctx.beginPath();
  ctx.arc(x+96+Math.cos(a)*66,y+62+Math.sin(a)*38,6,0,Math.PI*2);
  ctx.fill();
-
  ctx.fillStyle="#fff";
  ctx.font="bold 10px Arial";
- ctx.fillText("CIRCUIT MAP",x+8,y+12);
+ ctx.fillText("FULL LAP • 8 CORNERS",x+8,y+12);
  ctx.restore();
 }
 
 function draw(){
  road();
- drawRivals();
  drawPlayer();
+ drawRivals();
  drawTrackMap();
 
  ctx.fillStyle="rgba(0,0,0,.58)";
@@ -469,61 +521,59 @@ function draw(){
 
 function update(dt){
  if(!running||finished)return;
-
  time+=dt;
  const difficulty=Number($("difficulty").value);
-
- if(keys.ArrowUp||keys.KeyW)speed+=112*dt;
- else speed-=13*dt;
-
- if(keys.ArrowDown||keys.KeyS)speed-=205*dt;
- speed=Math.max(0,Math.min(260*difficulty,speed));
-
- let input=0;
- if(keys.ArrowLeft||keys.KeyA)input-=1;
- if(keys.ArrowRight||keys.KeyD)input+=1;
-
- const speedFactor=Math.max(.25,speed/125);
+ const topSpeed=260*difficulty;
+ const throttle=!!(keys.ArrowUp||keys.KeyW);
+ const braking=!!(keys.ArrowDown||keys.KeyS);
  const handbrake=!!keys.Space;
+ const steer=(keys.ArrowLeft||keys.KeyA?-1:0)+
+             (keys.ArrowRight||keys.KeyD?1:0);
 
- lateralVelocity+=input*2.45*speedFactor*dt;
- lateralVelocity*=Math.pow(handbrake?.42:.075,dt);
+ // Acceleration, braking and aerodynamic drag.
+ if(throttle)speed+=92*(1-speed/topSpeed*.58)*dt;
+ else speed-=5.5*dt;
+ speed-=Math.pow(speed,2)*0.00105*dt;
+ if(braking)speed-=190*dt;
+ speed=Math.max(0,Math.min(topSpeed,speed));
+
+ // Steering, grip and drifting.
+ const speedRatio=speed/Math.max(1,topSpeed);
+ const grip=handbrake?0.9:3.4;
+ const steeringAuthority=0.22+speedRatio*1.05;
+ lateralVelocity+=steer*steeringAuthority*dt;
+ lateralVelocity*=Math.exp(-grip*dt);
  playerX+=lateralVelocity*dt;
 
- const curve=Math.cos(progress/1800)*.65+
-              Math.cos(progress/4200)*.3+
-              Math.cos(progress/760)*.08;
+ // Corner load gently pushes the car outward.
+ const bendNow=curveAt(progress+150)-curveAt(progress-150);
+ const bendForce=bendNow/300;
+ playerX+=bendForce*speedRatio*dt*(handbrake?0.42:0.16);
+ if(!handbrake)lateralVelocity*=Math.exp(-0.35*dt);
 
- if(speed>25)playerX-=curve*(speed/240)*dt*.42;
-
+ // Gravel slows the car and reduces steering grip.
  offTrack=Math.abs(playerX)>.82;
  if(offTrack){
-  speed=Math.max(0,speed-95*dt);
-  lateralVelocity*=.92;
+  speed=Math.max(0,speed-115*dt);
+  lateralVelocity*=Math.exp(-1.8*dt);
  }
+ playerX=Math.max(-1.3,Math.min(1.3,playerX));
 
- playerX=Math.max(-1.25,Math.min(1.25,playerX));
+ // Advance player and independently driven AI opponents.
  progress+=speed*dt*4.1;
-
- // AI cars race independently and do not follow the player.
- rivals.forEach(r=>{
-  r.progress+=r.speed*difficulty*dt*4.1;
- });
+ rivals.forEach(r=>{r.progress+=r.speed*difficulty*dt*4.1;});
 
  const lap=Math.min(LAPS,Math.floor(progress/LAP_LENGTH));
  $("lap").textContent=lap;
  $("speed").textContent=Math.round(speed*1.4);
  $("timer").textContent=time.toFixed(1);
  $("position").textContent=1+rivals.filter(r=>r.progress>progress).length;
-
  $("message").textContent=offTrack?
-  "⚠️ OFF TRACK! Get back on the tarmac!":
+  "⚠️ OFF TRACK! Ease off and steer back onto the tarmac!":
   "🏁 Keep racing!";
 
  if(lap>=LAPS){
-  finished=true;
-  running=false;
-  speed=0;
+  finished=true;running=false;speed=0;
   $("message").textContent="🏆 You finished the race in "+time.toFixed(1)+" seconds!";
  }
 }
@@ -541,7 +591,6 @@ $("carChoice").addEventListener("change",()=>{
  reset();
  $("message").textContent="Racing with the "+car.name+"!";
 });
-
 $("start").onclick=()=>{
  if(finished)reset();
  running=true;
@@ -551,9 +600,7 @@ $("reset").onclick=reset;
 
 window.addEventListener("keydown",e=>{
  keys[e.code]=true;
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)){
-  e.preventDefault();
- }
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
 });
 window.addEventListener("keyup",e=>keys[e.code]=false);
 window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>keys[k]=false));
