@@ -31,7 +31,6 @@ canvas{display:block;width:100%;height:auto;background:#43843b;border:3px solid 
 <p>Race cars from your full garage!</p>
 <a href="index.html">← Back to garage</a>
 </header>
-
 <main>
 <div class="stats">
 <div class="stat">LAP: <span id="lap">0</span>/3</div>
@@ -39,7 +38,6 @@ canvas{display:block;width:100%;height:auto;background:#43843b;border:3px solid 
 <div class="stat">POSITION: <span id="position">1</span>/4</div>
 <div class="stat">TIME: <span id="timer">0.0</span>s</div>
 </div>
-
 <div class="controls">
 <label for="carChoice">YOUR CAR</label>
 <select id="carChoice"></select>
@@ -52,37 +50,36 @@ canvas{display:block;width:100%;height:auto;background:#43843b;border:3px solid 
 <button id="start">START RACE</button>
 <button id="reset">RESET</button>
 </div>
-
 <div id="message">Choose your car and get ready!</div>
 <canvas id="game" width="1000" height="600"></canvas>
 <p class="help">W / ↑ accelerate · S / ↓ brake · A / ← steer left · D / → steer right · Space: handbrake</p>
-<p class="help">Your selected garage car loads automatically. Use the car selector to try another car.</p>
+<p class="help">Your selected garage car loads automatically. Use the car selector to try another car in Racing Mode.</p>
 </main>
 
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const canvas=$("game");
-const ctx=canvas.getContext("2d");
+const canvas=$("game"),ctx=canvas.getContext("2d");
 const W=1000,H=600,LAP_LENGTH=10000,LAPS=3;
 const keys={};
 
-// Keep these image files in the same folder as racing.html.
-const carSheet=new Image();
-const focusRS=new Image();
+// Keep both image files in the same GitHub folder as racing.html.
+const carSheet=new Image(),focusRS=new Image();
+let sheetReady=false,rsReady=false;
 
-carSheet.onload=draw;
+carSheet.onload=()=>{sheetReady=true;draw()};
 carSheet.onerror=()=>{
- $("message").textContent="Couldn't load car-photos.png. Check your image file.";
+ sheetReady=false;
+ $("message").textContent="Car photos missing: upload car-photos.png beside racing.html.";
  draw();
 };
-carSheet.src="car-photos.png";
+carSheet.src=new URL("./car-photos.png",document.baseURI).href;
 
-focusRS.onload=draw;
-focusRS.onerror=draw;
-focusRS.src="focus-rs-mk2.png";
+focusRS.onload=()=>{rsReady=true;draw()};
+focusRS.onerror=()=>{rsReady=false;draw()};
+focusRS.src=new URL("./focus-rs-mk2.png",document.baseURI).href;
 
-// Car photo order matches the photo sheet.
+// Photo order: left to right, top to bottom.
 const cars=[
 {name:"BMW M4",garage:"Performance",photo:0},
 {name:"Toyota Supra",garage:"Performance",photo:1},
@@ -120,19 +117,10 @@ const cars=[
 ];
 
 let save={};
-try{
- save=JSON.parse(localStorage.getItem("carClickerSave")||"{}");
-}catch(e){}
+try{save=JSON.parse(localStorage.getItem("carClickerSave")||"{}")}catch(e){}
 
 let selectedIndex=Math.min(cars.length-1,Math.max(0,Number(save.selectedCar)||0));
 let car=cars[selectedIndex];
-
-cars.forEach((c,i)=>{
- const option=document.createElement("option");
- option.value=i;
- option.textContent=c.name+" — "+c.garage;
- $("carChoice").appendChild(option);
-});
 
 function loadCar(index){
  selectedIndex=Math.max(0,Math.min(cars.length-1,index));
@@ -141,15 +129,15 @@ function loadCar(index){
  draw();
 }
 
-let speed=0;
-let progress=0;
-let time=0;
-let playerX=0;
-let lateralVelocity=0;
-let offTrack=false;
-let running=false;
-let finished=false;
-let last=0;
+cars.forEach((c,i)=>{
+ const o=document.createElement("option");
+ o.value=i;
+ o.textContent=`${c.name} — ${c.garage}`;
+ $("carChoice").appendChild(o);
+});
+
+let speed=0,progress=0,time=0,playerX=0,lateralVelocity=0;
+let offTrack=false,running=false,finished=false,last=0;
 
 function makeRivals(){
  return[
@@ -161,16 +149,9 @@ function makeRivals(){
 let rivals=makeRivals();
 
 function reset(){
- speed=0;
- progress=0;
- time=0;
- playerX=0;
- lateralVelocity=0;
- offTrack=false;
- running=false;
- finished=false;
+ speed=0;progress=0;time=0;playerX=0;lateralVelocity=0;
+ offTrack=false;running=false;finished=false;
  rivals=makeRivals();
-
  $("lap").textContent="0";
  $("speed").textContent="0";
  $("position").textContent="1";
@@ -179,10 +160,13 @@ function reset(){
  draw();
 }
 
+// Multiple bends make a winding circuit rather than one straight road.
 function curveAt(d){
- return Math.sin(d/1800)*125+
-        Math.sin(d/4200)*55+
-        Math.sin(d/760)*15;
+ const lapPos=((d%LAP_LENGTH)+LAP_LENGTH)%LAP_LENGTH;
+ return Math.sin(lapPos/1450)*205
+      +Math.sin(lapPos/610)*72
+      +Math.sin(lapPos/2550+1.1)*115
+      +Math.sin(lapPos/330)*22;
 }
 
 function road(){
@@ -217,7 +201,7 @@ function road(){
   for(let row=0;row<3;row++){
    for(let seat=0;seat<13;seat++){
     ctx.fillStyle=(seat+row)%3===0?"#facc15":
-                  (seat+row)%3===1?"#e5e7eb":"#ef4444";
+      (seat+row)%3===1?"#e5e7eb":"#ef4444";
     ctx.fillRect(x+12+seat*10,218+row*12,6,7);
    }
   }
@@ -251,7 +235,6 @@ function road(){
  ctx.fillRect(300,184,400,12);
  ctx.fillRect(315,184,12,91);
  ctx.fillRect(673,184,12,91);
-
  ctx.fillStyle="#ffbd16";
  ctx.fillRect(455,187,90,6);
 
@@ -262,18 +245,15 @@ function road(){
   ctx.fill();
  }
 
- // Track surface and kerbs
+ // Kerbs, tarmac and track edge lines
  for(let i=40;i>=0;i--){
-  const y=300+i*7.5;
-  const ny=y+7.5;
+  const y=300+i*7.5,ny=y+7.5;
   const c1=curveAt(progress+i*105);
   const c2=curveAt(progress+(i+1)*105);
-  const width=70+i*7.25;
-  const nw=70+(i+1)*7.25;
+  const width=70+i*7.25,nw=70+(i+1)*7.25;
   const x=W/2+c1-playerX*width*.58;
   const nx=W/2+c2-playerX*nw*.58;
 
-  // Red and white kerbs
   ctx.fillStyle=Math.floor((i+Math.floor(progress/150))%2)===0?"#fff":"#e52c2c";
   ctx.beginPath();
   ctx.moveTo(x-width*1.14,y);
@@ -282,7 +262,6 @@ function road(){
   ctx.lineTo(nx-nw*1.14,ny);
   ctx.fill();
 
-  // Tarmac
   ctx.fillStyle=i%2===0?"#414449":"#45484d";
   ctx.beginPath();
   ctx.moveTo(x-width,y);
@@ -291,7 +270,6 @@ function road(){
   ctx.lineTo(nx-nw,ny);
   ctx.fill();
 
-  // Track edge lines
   ctx.strokeStyle="rgba(255,255,255,.85)";
   ctx.lineWidth=2;
   ctx.beginPath();
@@ -316,6 +294,32 @@ function road(){
    ctx.fillRect(x,y,18,9);
   }
  }
+
+ // Circuit lighting posts
+ for(let side=0;side<2;side++){
+  const baseX=side===0?90:910;
+  for(let post=0;post<5;post++){
+   const py=300+post*55;
+   const px=baseX+(side===0?post*8:-post*8);
+   ctx.fillStyle="#303943";
+   ctx.fillRect(px-3,py-52,6,52);
+   ctx.fillStyle="#facc15";
+   ctx.fillRect(px-10,py-55,20,9);
+   ctx.fillStyle="#fff";
+   ctx.fillRect(px-9,py-53,5,5);
+   ctx.fillStyle="#ef4444";
+   ctx.fillRect(px+3,py-53,5,5);
+  }
+ }
+
+ ctx.fillStyle="#202a36";
+ ctx.fillRect(20,285,170,16);
+ ctx.fillStyle="#ffbd16";
+ ctx.font="bold 12px Arial";
+ ctx.fillText("CAR CLICKER GP",30,297);
+ ctx.fillStyle="#202a36";
+ ctx.fillRect(810,285,170,16);
+ ctx.fillText("RACE CIRCUIT",824,297);
 }
 
 function drawFallbackCar(x,y,w,h,color){
@@ -341,7 +345,6 @@ function drawFallbackCar(x,y,w,h,color){
 
  ctx.fillStyle="#182b40";
  ctx.fillRect(x-w*.27,y-h*.37,w*.54,h*.24);
-
  ctx.fillStyle="#ff2929";
  ctx.fillRect(x-w*.4,y+h*.16,w*.2,h*.1);
  ctx.fillRect(x+w*.2,y+h*.16,w*.2,h*.1);
@@ -362,12 +365,8 @@ function drawPlayer(){
 
  if(img&&img.complete&&img.naturalWidth>0){
   const ratio=sw/sh;
-  let w=245;
-  let h=w/ratio;
-  if(h>190){
-   h=190;
-   w=h*ratio;
-  }
+  let w=245,h=w/ratio;
+  if(h>190){h=190;w=h*ratio}
 
   ctx.save();
   ctx.shadowColor="rgba(0,0,0,.5)";
@@ -381,35 +380,63 @@ function drawPlayer(){
 }
 
 function drawRivals(){
- // Rivals stay visible. When overtaken they move down behind your car.
+ // Overtaken cars remain visible behind the player.
+ // No "BEHIND" label and no disappearing when passed.
  rivals.forEach(r=>{
   const distance=r.progress-progress;
-
-  // Keep cars on screen, even after you pass them.
   const y=Math.max(112,Math.min(548,395-distance*.055));
   const perspective=Math.max(.48,Math.min(1.18,.55+(y-112)/436*.63));
-
   const bend=curveAt(progress+distance);
   const x=Math.max(85,Math.min(W-85,
-    W/2+(bend-curveAt(progress))*.55+
-    r.lane*150*perspective+
-    Math.sin(r.progress/900+r.phase)*10
+   W/2+(bend-curveAt(progress))*.55+
+   r.lane*150*perspective+
+   Math.sin(r.progress/900+r.phase)*10
   ));
 
   drawFallbackCar(x,y,58*perspective,76*perspective,r.color);
-
-  if(distance<0){
-   ctx.fillStyle="rgba(255,255,255,.85)";
-   ctx.font="bold 11px Arial";
-   ctx.fillText("BEHIND",x-22,y-48*perspective);
-  }
  });
+}
+
+// Small circuit map in the top-right corner.
+function drawTrackMap(){
+ const x=790,y=18;
+ ctx.save();
+ ctx.fillStyle="rgba(4,10,18,.82)";
+ ctx.fillRect(x,y,192,116);
+
+ ctx.strokeStyle="#f8fafc";
+ ctx.lineWidth=15;
+ ctx.lineCap="round";
+ ctx.lineJoin="round";
+ ctx.beginPath();
+ ctx.moveTo(x+35,y+78);
+ ctx.bezierCurveTo(x+8,y+38,x+35,y+18,x+78,y+28);
+ ctx.bezierCurveTo(x+118,y+4,x+176,y+28,x+155,y+60);
+ ctx.bezierCurveTo(x+182,y+95,x+125,y+105,x+95,y+82);
+ ctx.bezierCurveTo(x+62,y+110,x+30,y+105,x+35,y+78);
+ ctx.stroke();
+
+ ctx.strokeStyle="#e23b32";
+ ctx.lineWidth=3;
+ ctx.stroke();
+
+ const a=(progress/LAP_LENGTH)*Math.PI*2-Math.PI/2;
+ ctx.fillStyle="#ffbd16";
+ ctx.beginPath();
+ ctx.arc(x+96+Math.cos(a)*66,y+62+Math.sin(a)*38,6,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#fff";
+ ctx.font="bold 10px Arial";
+ ctx.fillText("CIRCUIT MAP",x+8,y+12);
+ ctx.restore();
 }
 
 function draw(){
  road();
  drawRivals();
  drawPlayer();
+ drawTrackMap();
 
  ctx.fillStyle="rgba(0,0,0,.58)";
  ctx.fillRect(12,12,300,52);
@@ -470,7 +497,6 @@ function update(dt){
  if(speed>25)playerX-=curve*(speed/240)*dt*.42;
 
  offTrack=Math.abs(playerX)>.82;
-
  if(offTrack){
   speed=Math.max(0,speed-95*dt);
   lateralVelocity*=.92;
@@ -479,7 +505,7 @@ function update(dt){
  playerX=Math.max(-1.25,Math.min(1.25,playerX));
  progress+=speed*dt*4.1;
 
- // AI cars drive independently and do not follow the player.
+ // AI cars race independently and do not follow the player.
  rivals.forEach(r=>{
   r.progress+=r.speed*difficulty*dt*4.1;
  });
@@ -488,9 +514,7 @@ function update(dt){
  $("lap").textContent=lap;
  $("speed").textContent=Math.round(speed*1.4);
  $("timer").textContent=time.toFixed(1);
-
- $("position").textContent=
-  1+rivals.filter(r=>r.progress>progress).length;
+ $("position").textContent=1+rivals.filter(r=>r.progress>progress).length;
 
  $("message").textContent=offTrack?
   "⚠️ OFF TRACK! Get back on the tarmac!":
@@ -500,8 +524,7 @@ function update(dt){
   finished=true;
   running=false;
   speed=0;
-  $("message").textContent=
-   "🏆 You finished the race in "+time.toFixed(1)+" seconds!";
+  $("message").textContent="🏆 You finished the race in "+time.toFixed(1)+" seconds!";
  }
 }
 
@@ -524,7 +547,6 @@ $("start").onclick=()=>{
  running=true;
  $("message").textContent="GO GO GO!";
 };
-
 $("reset").onclick=reset;
 
 window.addEventListener("keydown",e=>{
@@ -533,7 +555,6 @@ window.addEventListener("keydown",e=>{
   e.preventDefault();
  }
 });
-
 window.addEventListener("keyup",e=>keys[e.code]=false);
 window.addEventListener("blur",()=>Object.keys(keys).forEach(k=>keys[k]=false));
 
