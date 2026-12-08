@@ -1,8 +1,9 @@
 
 /* ==========================================
-   CAR CLICKER V2.0
+   CAR CLICKER V2.1
    FULL DASHBOARD STYLESHEET
-   GARAGE FIX INCLUDED
+   PURPLE / BLUE NEON THEME
+   GARAGE + MOTORBIKE FIXES
 ========================================== */
 
 * {
@@ -422,11 +423,13 @@ button {
   padding: 22px;
   border: 1px solid var(--border);
   border-radius: 15px;
-  background: linear-gradient(145deg, #171529, #10101c);
+  background: linear-gradient(145deg, #11111f, #171326);
+  box-shadow: 0 0 18px rgba(124, 58, 237, 0.08);
 }
 
 .shop h2 {
   margin-top: 0;
+  color: #c4b5fd;
   font-size: 19px;
 }
 
@@ -447,9 +450,7 @@ button {
   margin-bottom: 15px;
 }
 
-/* ==========================================
-   GARAGE COLLAPSE CONTROLS
-========================================== */
+/* GARAGE COLLAPSE CONTROLS */
 
 .garage-toggle {
   width: 100%;
@@ -484,13 +485,7 @@ button {
   font-size: 13px;
 }
 
-/* ==========================================
-   CAR GARAGE
-========================================== */
-
-/* IMPORTANT:
-   Do not force display:grid on a collapsed garage.
-   The class selectors below control visibility. */
+/* CAR GARAGE */
 
 #garage {
   width: 100%;
@@ -499,18 +494,14 @@ button {
   gap: 18px;
 }
 
-/* Only display the car garage grid when OPEN */
 #garage:not(.is-collapsed) {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
 
-/* Closed car garage */
 #garage.is-collapsed {
   display: none !important;
 }
-
-/* Category containers */
 
 #garage > div,
 #garage > section {
@@ -524,15 +515,11 @@ button {
   overflow: hidden !important;
 }
 
-/* Category headings */
-
 #garage h2,
 #garage h3 {
   color: #f5f3ff !important;
   text-align: center;
 }
-
-/* Individual car cards */
 
 #garage button {
   display: flex !important;
@@ -567,8 +554,6 @@ button {
   box-shadow: 0 5px 18px rgba(124, 58, 237, 0.18);
 }
 
-/* Car photos */
-
 #garage button img,
 #garage img {
   display: block !important;
@@ -583,8 +568,6 @@ button {
   border-radius: 9px;
 }
 
-/* Car card text */
-
 #garage button span,
 #garage button strong,
 #garage button b {
@@ -595,9 +578,7 @@ button {
   white-space: normal !important;
 }
 
-/* ==========================================
-   MOTORBIKE GARAGE
-========================================== */
+/* MOTORBIKE GARAGE */
 
 #bikeGarage {
   width: 100%;
@@ -606,13 +587,11 @@ button {
   gap: 15px;
 }
 
-/* Only display the bike grid when OPEN */
 #bikeGarage:not(.is-collapsed) {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
 
-/* Closed bike garage */
 #bikeGarage.is-collapsed {
   display: none !important;
 }
@@ -643,11 +622,14 @@ button {
   text-align: center !important;
   white-space: normal !important;
   overflow-wrap: anywhere !important;
+  cursor: pointer;
+  transition: 0.2s ease;
 }
 
 #bikeGarage button:hover {
   border-color: #a855f7 !important;
   background: #211d39 !important;
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
 }
 
 #bikeGarage img {
@@ -660,9 +642,7 @@ button {
   margin: 0 auto 7px !important;
 }
 
-/* ==========================================
-   UPGRADE LISTS
-========================================== */
+/* UPGRADE LISTS */
 
 .upgrade-list {
   display: grid;
@@ -674,35 +654,58 @@ button {
   min-width: 0;
 }
 
+/* CAR PARTS AND BUSINESS CARDS */
+
 .upgrade,
 .upgrade-card,
 .business-card {
   padding: 15px;
-  border: 1px solid rgba(168, 85, 247, 0.22);
+  border: 1px solid rgba(168, 85, 247, 0.3);
   border-radius: 12px;
-  background: #19182b;
-  color: white;
+  background: linear-gradient(145deg, #19172d, #10101e);
+  color: #f5f3ff;
+  transition: 0.2s ease;
 }
 
 .upgrade:hover,
 .upgrade-card:hover,
 .business-card:hover {
-  border-color: #9b6cff;
-  background: #211d39;
+  border-color: #a855f7;
+  background: linear-gradient(145deg, #211d39, #151b32);
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
 }
+
+/* ALL SHOP BUTTONS */
 
 .upgrade-list button {
-  border: 1px solid #6941b5;
-  border-radius: 9px;
-  padding: 10px 14px;
-  background: linear-gradient(100deg, #7134c8, #315cc8);
-  color: white;
-  font-weight: 900;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid #7542b8;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #19192b, #11111f);
+  color: #f5f3ff;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  transition: 0.2s ease;
 }
 
-.upgrade-list button:hover {
-  filter: brightness(1.15);
+.upgrade-list button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #30204d, #172c50);
+  border-color: #a855f7;
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.3);
+  transform: translateY(-2px);
+}
+
+.upgrade-list button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* REBIRTH */
@@ -720,10 +723,12 @@ button {
   color: white;
   font-weight: 1000;
   cursor: pointer;
+  transition: 0.2s ease;
 }
 
 #rebirthButton:hover {
   filter: brightness(1.15);
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
 }
 
 /* LEADERBOARD */
@@ -735,6 +740,7 @@ button {
 
 #leaderboard {
   overflow-x: auto;
+  border-radius: 13px;
 }
 
 #leaderboard table {
@@ -752,6 +758,71 @@ button {
 #leaderboard th {
   color: #c4b5fd;
   font-size: 11px;
+}
+
+/* PLAYER COUNTER */
+
+#playerCounter {
+  background: linear-gradient(145deg, #11111f, #19192b) !important;
+  color: #c4b5fd !important;
+  border: 1px solid #7c3aed !important;
+  border-radius: 12px !important;
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.15);
+}
+
+/* UPDATE / ACCOUNT BUTTONS */
+
+body > button {
+  background: linear-gradient(135deg, #7c3aed, #3b82f6);
+  color: white;
+  border: 1px solid #a855f7;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 5px;
+}
+
+body > button:hover {
+  filter: brightness(1.2);
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+}
+
+/* LOGIN INPUTS */
+
+#ccUsername,
+#ccEmail,
+#ccPassword {
+  background: #080812 !important;
+  color: white !important;
+  border: 1px solid #7c3aed !important;
+  border-radius: 8px;
+  outline: none;
+}
+
+#ccUsername:focus,
+#ccEmail:focus,
+#ccPassword:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+}
+
+#ccSubmit {
+  background: linear-gradient(135deg, #9333ea, #3b82f6) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 9px;
+  font-weight: 900;
+}
+
+#ccSwitch {
+  color: #c084fc !important;
+}
+
+#ccClose {
+  background: #19192b !important;
+  color: white !important;
+  border: 1px solid #7c3aed !important;
 }
 
 /* FOOTER */
@@ -782,6 +853,16 @@ button:focus-visible,
 a:focus-visible {
   outline: 2px solid #c4b5fd;
   outline-offset: 3px;
+}
+
+/* GENERAL BUTTON ANIMATIONS */
+
+button {
+  transition: 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+  border-color: #a855f7;
 }
 
 /* TABLET */
@@ -869,12 +950,10 @@ a:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  /* Open car garage: one column on mobile */
   #garage:not(.is-collapsed) {
     grid-template-columns: 1fr !important;
   }
 
-  /* Open bike garage: two columns on mobile */
   #bikeGarage:not(.is-collapsed) {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
@@ -922,68 +1001,5 @@ a:focus-visible {
 
   #bikeGarage:not(.is-collapsed) {
     grid-template-columns: 1fr !important;
-
-     
-/* =================================
-   CAR CLICKER - NEON CAR PARTS THEME
-================================= */
-
-:root {
-  --bg: #080812;
-  --panel: #11111f;
-  --panel2: #19192b;
-  --purple: #a855f7;
-  --purple2: #7c3aed;
-  --blue: #3b82f6;
-}
-
-/* Parts section */
-.shop:has(#parts),
-.shop:has(#carParts) {
-  background: linear-gradient(145deg, #11111f, #171326) !important;
-  border: 1px solid #7c3aed66 !important;
-  border-radius: 18px !important;
-  box-shadow: 0 0 20px #7c3aed18 !important;
-  padding: 20px !important;
-}
-
-/* Parts heading */
-.shop:has(#parts) h2,
-.shop:has(#carParts) h2 {
-  color: #c084fc !important;
-  text-shadow: 0 0 10px #a855f744;
-}
-
-/* Upgrade cards */
-#parts button,
-#carParts button,
-.upgrade-list button {
-  background: linear-gradient(145deg, #19192b, #11111f) !important;
-  color: #ffffff !important;
-  border: 1px solid #7c3aed88 !important;
-  border-radius: 12px !important;
-  box-shadow: 0 3px 12px #00000055 !important;
-  font-weight: 700 !important;
-  transition: 0.2s ease !important;
-}
-
-/* Hover effect */
-#parts button:hover,
-#carParts button:hover,
-.upgrade-list button:hover {
-  background: linear-gradient(135deg, #4c1d95, #1e3a8a) !important;
-  border-color: #a855f7 !important;
-  box-shadow: 0 0 16px #9333ea66 !important;
-  transform: translateY(-2px);
-}
-
-/* Disabled upgrades */
-#parts button:disabled,
-#carParts button:disabled {
-  opacity: 0.55 !important;
-  filter: saturate(0.6);
-  cursor: not-allowed !important;
-}
-
   }
 }
