@@ -236,4 +236,863 @@ function vehicleMultiplier() {
   function updateStats() {
     calculateStats();
     if ($("score")) $("score").textContent = format(points);
-   if ($("power")) $("("power").textContent = format(perClick * multiplier() * vehicleMultiplier());
+   if ($("power")) $("power").textContent = format(perClick * multiplier() * vehicleMultiplier());
+    if ($("clicks")) $("clicks").textContent = format(clicks);
+   if ($("income")) $("income").textContent = format(income * multiplier() * vehicleMultiplier());
+    if ($("rank")) {
+      let rank = "Car Beginner";
+      if (points >= 1000) rank = "Street Racer";
+      if (points >= 100000) rank = "Pro Driver";
+      if (points >= 10000000) rank = "Supercar Legend";
+      if (points >= 1000000000) rank = "Garage Billionaire";
+      $("rank").textContent = "Rank: " + rank;
+    }
+    updateRebirth();
+  }
+
+  function updateCar() {
+    const car = cars[selectedCar];
+    if ($("carImage")) {
+      $("carImage").src = car.image;
+      $("carImage").alt = car.name;
+    }
+    if ($("status")) $("status").textContent = "Your " + car.name + " is ready! Tap it to earn points.";
+  }
+
+
+function renderGarage() {
+  const garage = $("garage");
+  if (!garage) return;
+
+  garage.innerHTML = "";
+
+  const categories = [
+    { name: "🏎️ SUPERCAR GARAGE", type: "Supercar" },
+    { name: "🚗 PERFORMANCE GARAGE", type: "Performance" },
+    { name: "🏁 CLASSIC GARAGE", type: "Classic" }
+  ];
+
+  categories.forEach(category => {
+    const section = document.createElement("div");
+    section.className = "garage-section";
+
+    const heading = document.createElement("h2");
+    heading.textContent = category.name;
+    section.appendChild(heading);
+
+    const carsContainer = document.createElement("div");
+    carsContainer.className = "garage-category";
+
+    cars.forEach((car, i) => {
+      if (car.garage !== category.type) return;
+
+      const unlocked = unlockedCars.includes(i);
+      const selected = selectedCar === i;
+
+      const button = document.createElement("button");
+      button.className = "upgrade garage-car" +
+        (selected ? " selected-car" : "");
+      button.disabled = !unlocked && points < car.price;
+
+      const image = document.createElement("img");
+      image.className = "garage-car-image";
+      image.src = car.image;
+      image.alt = car.name;
+      image.loading = "lazy";
+
+      const details = document.createElement("span");
+      details.className = "garage-car-details";
+
+      const name = document.createElement("strong");
+      name.textContent = (selected ? "🏁 " : "") + car.name;
+
+      const description = document.createElement("small");
+      description.textContent = selected
+        ? "YOUR CURRENT CAR"
+        : unlocked
+          ? "UNLOCKED — CLICK TO SELECT"
+          : "LOCKED — EARN POINTS TO UNLOCK";
+
+      details.append(name, description);
+
+      const price = document.createElement("span");
+      price.className = "price";
+      price.textContent = unlocked
+        ? (selected ? "SELECTED" : "SELECT")
+        : format(car.price) + " points";
+
+      button.append(image, details, price);
+
+      button.addEventListener("click", () => {
+        if (unlocked) {
+          selectedCar = i;
+        } else if (points >= car.price) {
+          points -= car.price;
+          unlockedCars.push(i);
+          selectedCar = i;
+        }
+
+        updateCar();
+        renderAll();
+        saveGame();
+      });
+
+      carsContainer.appendChild(button);
+    });
+
+    section.appendChild(carsContainer);
+    garage.appendChild(section);
+  });
+}
+
+
+function renderBikeGarage() {
+  if (!$("bikeGarage")) return;
+
+  $("bikeGarage").innerHTML = "";
+
+  bikes.forEach((bike, i) => {
+    const unlocked = unlockedBikes.includes(i);
+    const selected = selectedBike === i;
+
+    const button = document.createElement("button");
+    button.className = "upgrade garage-car";
+    button.disabled = !unlocked && points < bike.price;
+const img = document.createElement("img");
+img.src = bike.image;
+img.alt = bike.name;
+img.className = "bike-image";
+img.style.width = "130px";
+img.style.height = "85px";
+img.style.objectFit = "contain";
+    const details = document.createElement("span");
+    details.className = "garage-car-details";
+
+    const name = document.createElement("strong");
+    name.textContent = "🏍️ " + bike.name;
+
+    const description = document.createElement("small");
+    description.textContent = selected ? "YOUR CURRENT BIKE" : unlocked ? "UNLOCKED" : "LOCKED — EARN POINTS";
+
+    details.append(name, description);
+
+    const price = document.createElement("span");
+    price.className = "price";
+    price.textContent = unlocked ? (selected ? "SELECTED" : "SELECT") : format(bike.price) + " points";
+
+    button.append(img, details, price);
+
+    button.addEventListener("click", () => {
+      if (unlocked) {
+        selectedBike = i;
+      } else if (points >= bike.price) {
+        points -= bike.price;
+        unlockedBikes.push(i);
+        selectedBike = i;
+      }
+
+      renderAll();
+      saveGame();
+    });
+
+    $("bikeGarage").appendChild(button);
+  });
+}
+  function renderParts() {
+    if (!$("upgrades")) return;
+    $("upgrades").innerHTML = "";
+    parts.forEach((part, i) => {
+      const cost = Math.floor(part.price * Math.pow(part.growth, partLevels[i]));
+      const button = document.createElement("button");
+      button.className = "upgrade";
+      button.disabled = points < cost;
+      const left = document.createElement("span");
+      const name = document.createElement("strong");
+      name.textContent = part.name + " (Level " + partLevels[i] + ")";
+      const detail = document.createElement("small");
+      detail.textContent = part.description;
+      left.append(name, detail);
+      const price = document.createElement("span");
+      price.className = "price";
+      price.textContent = format(cost) + " points";
+      button.append(left, price);
+      button.addEventListener("click", () => {
+        if (points < cost) return;
+        points -= cost;
+        partLevels[i]++;
+        renderAll();
+        saveGame();
+      });
+      $("upgrades").appendChild(button);
+    });
+  }
+
+  function renderBusinesses() {
+    if (!$("incomeUpgrades")) return;
+    $("incomeUpgrades").innerHTML = "";
+    businesses.forEach((business, i) => {
+      const cost = Math.floor(business.price * Math.pow(business.growth, businessLevels[i]));
+      const button = document.createElement("button");
+      button.className = "upgrade";
+      button.disabled = points < cost;
+      const left = document.createElement("span");
+      const name = document.createElement("strong");
+      name.textContent = business.name + " (Level " + businessLevels[i] + ")";
+      const detail = document.createElement("small");
+      const rate = business.bonus * 1.5;
+detail.textContent = "+" + rate.toLocaleString("en-GB") + " points per second";
+      left.append(name, detail);
+      const price = document.createElement("span");
+      price.className = "price";
+      price.textContent = format(cost) + " points";
+      button.append(left, price);
+      button.addEventListener("click", () => {
+        if (points < cost) return;
+        points -= cost;
+        businessLevels[i]++;
+        renderAll();
+        saveGame();
+      });
+      $("incomeUpgrades").appendChild(button);
+    });
+  }
+
+  function updateRebirth() {
+    const cost = Math.floor(1000000 * Math.pow(5, rebirths));
+    if ($("rebirthInfo")) {
+      $("rebirthInfo").textContent =
+        "Cost: " + format(cost) + " points. Current multiplier: x" + multiplier() +
+        ". Rebirths: " + rebirths;
+    }
+    if ($("rebirthButton")) $("rebirthButton").disabled = points < cost;
+  }
+
+  function renderAll() {
+    updateStats();
+    renderGarage();
+    renderBikeGarage();
+    renderParts();
+    renderBusinesses();
+}
+
+
+  if ($("faceButton")) {
+    $("faceButton").addEventListener("click", () => {
+   playHorn();
+     points += perClick * multiplier() * vehicleMultiplier();
+      clicks++;
+      if ($("float")) {
+      $("float").textContent = "+" + format(perClick * multiplier() * vehicleMultiplier());
+        $("float").classList.remove("show");
+        void $("float").offsetWidth;
+        $("float").classList.add("show");
+      }
+      renderAll();
+      saveGame();
+    });
+  }
+
+  if ($("rebirthButton")) {
+  $("rebirthButton").addEventListener("click", () => {
+    const cost = Math.floor(1000000 * Math.pow(5, rebirths));
+    if (points < cost) return;
+
+    rebirths++;
+    points = 0;
+    clicks = 0;
+
+    // RESET CARS
+    selectedCar = 0;
+    unlockedCars = [0];
+
+    // RESET BIKES
+    selectedBike = -1;
+    unlockedBikes = [];
+
+    // RESET UPGRADES AND BUSINESSES
+    partLevels = Array(parts.length).fill(0);
+    businessLevels = Array(businesses.length).fill(0);
+
+    updateCar();
+    renderAll();
+    saveGame();
+
+    alert("REBIRTH COMPLETE! Your garage has been reset! 🏎️");
+  });
+}
+
+  if ($("reset")) {
+    $("reset").addEventListener("click", () => {
+      if (!confirm("Reset your whole Car Clicker game?")) return;
+      points = 0;
+      clicks = 0;
+      rebirths = 0;
+      selectedCar = 0;
+      unlockedCars = [0];
+      selectedBike = -1;
+unlockedBikes = [];
+      partLevels = Array(parts.length).fill(0);
+      businessLevels = Array(businesses.length).fill(0);
+      updateCar();
+      renderAll();
+      saveGame();
+    });
+  }
+
+  loadGame();
+  updateCar();
+  renderAll();
+  saveGame();
+
+  setInterval(() => {
+    if (income > 0) {
+   points += income * multiplier() * vehicleMultiplier();
+      renderAll();
+      saveGame();
+    }
+  }, 1000);
+  // CAR CLICKER PLAYER COUNTERS
+const SUPABASE_URL = "https://nxfskhcsutfwantoeykm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_kjT1BIzaM_IqBEHmyWuJbw__GfHTLOx";
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+  // CLOUD SAVE SYSTEM
+let cloudSaveReady = false;
+
+async function saveToCloud() {
+  if (!cloudSaveReady) return;
+
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    const saveData = {
+      points,
+      clicks,
+      rebirths,
+      selectedCar,
+      unlockedCars,
+      selectedBike,
+      unlockedBikes,
+      partLevels,
+      businessLevels
+    };
+
+    const { error } = await supabase
+      .from("player_saves")
+      .upsert({
+        user_id: user.id,
+        save_data: saveData,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id" });
+
+    if (error) throw error;
+  } catch (error) {
+    console.log("Cloud save error:", error);
+  }
+}
+let playerId = localStorage.getItem("carClickerPlayerId");
+
+if (!playerId) {
+  playerId = crypto.randomUUID();
+  localStorage.setItem("carClickerPlayerId", playerId);
+}
+
+
+async function updatePlayerCounter() {
+  let display = document.getElementById("playerCounter");
+
+  if (!display) {
+    display = document.createElement("div");
+    display.id = "playerCounter";
+    display.style.cssText = "text-align:center;padding:12px;margin:12px;font-weight:bold;";
+    document.body.appendChild(display);
+  }
+
+  try {
+    display.textContent = "Checking player counter...";
+
+    const saveResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/players?on_conflict=player_id`,
+      {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify({
+          player_id: playerId,
+          username: "CarPlayer_" + playerId.replace(/-/g, "").slice(0, 8),
+          last_seen: new Date().toISOString()
+        })
+      }
+    );
+
+    if (!saveResponse.ok) {
+      throw new Error("Save failed: " + await saveResponse.text());
+    }
+
+    const headers = {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      Prefer: "count=exact",
+      Range: "0-0"
+    };
+
+    const onlineResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/players?select=player_id&last_seen=gte.${encodeURIComponent(new Date(Date.now() - 90000).toISOString())}`,
+      { headers }
+    );
+
+    const totalResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/players?select=player_id`,
+      { headers }
+    );
+
+    if (!onlineResponse.ok) {
+      throw new Error("Online count failed: " + await onlineResponse.text());
+    }
+
+    if (!totalResponse.ok) {
+      throw new Error("Total count failed: " + await totalResponse.text());
+    }
+
+    const online = onlineResponse.headers.get("content-range");
+    const total = totalResponse.headers.get("content-range");
+
+    display.textContent =
+      `🟢 Playing now: ${online?.split("/")[1] || "?"} | 👥 Played ever: ${total?.split("/")[1] || "?"}`;
+
+  } catch (error) {
+    display.textContent = "Counter error: " + error.message;
+  }
+}
+
+
+updatePlayerCounter();
+setInterval(updatePlayerCounter, 30000);
+  // ==============================
+// CAR CLICKER GLOBAL LEADERBOARD
+// ==============================
+
+function makeUsername() {
+  return "Player" + Math.floor(1000 + Math.random() * 9000);
+}
+
+let playerUsername = localStorage.getItem("carClickerUsername");
+
+if (!playerUsername) {
+  playerUsername = makeUsername();
+  localStorage.setItem("carClickerUsername", playerUsername);
+}
+
+async function loadFromCloud() {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return false;
+
+    const { data, error } = await supabase
+      .from("player_saves")
+      .select("save_data")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+  cloudSaveReady = true;
+  await saveToCloud();
+  return false;
+}
+
+    const saved = data.save_data;
+
+    points = Number(saved.points) || 0;
+    clicks = Number(saved.clicks) || 0;
+    rebirths = Number(saved.rebirths) || 0;
+    selectedCar = Number(saved.selectedCar) || 0;
+    unlockedCars = saved.unlockedCars || [0];
+    selectedBike = Number(saved.selectedBike) || 0;
+    unlockedBikes = saved.unlockedBikes || [0];
+    partLevels = saved.partLevels || Array(parts.length).fill(0);
+    businessLevels = saved.businessLevels || Array(businesses.length).fill(0);
+
+    updateCar();
+    renderAll();
+    saveGame();
+cloudSaveReady = true;
+
+return true;
+  } catch (error) {
+    console.log("Cloud load error:", error);
+    return false;
+  }
+}
+
+async function saveLeaderboardScore() {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) return;
+
+    const { data: account, error: lookupError } = await supabase
+      .from("player_accounts")
+      .select("best_points")
+      .eq("user_id", user.id)
+      .single();
+
+    if (lookupError) throw lookupError;
+
+    const bestPoints = Math.max(
+      Number(account.best_points) || 0,
+      Math.floor(points)
+    );
+
+    const { error } = await supabase
+      .from("player_accounts")
+      .update({ best_points: bestPoints })
+      .eq("user_id", user.id);
+
+    if (error) throw error;
+
+  } catch (error) {
+    console.log("Leaderboard save error:", error);
+  }
+}
+
+
+async function loadLeaderboard() {
+  try {
+    const OWNER_ID = "55067734-4d0a-46b4-ad51-404ccc0e7527";
+
+    const { data: players, error } = await supabase
+      .from("player_accounts")
+      .select("user_id, username, best_points")
+      .order("best_points", { ascending: false })
+      .limit(10);
+
+    if (error) throw error;
+
+    const board = document.getElementById("leaderboard");
+    if (!board) return;
+
+    board.innerHTML = `
+      <h2>🏆 Global Leaderboard</h2>
+      <p>Top 10 players worldwide</p>
+    `;
+
+    players.forEach((player, index) => {
+      const entry = document.createElement("p");
+
+      entry.textContent =
+        `${index + 1}. ${player.username} — ${Number(player.best_points).toLocaleString()} points`;
+
+     if (player.user_id === OWNER_ID) {
+  entry.textContent += " 👑OWNER👑";
+}
+
+if (player.username.toLowerCase() === "codestar123") {
+  entry.textContent += " 🧪 TESTER";
+}
+
+      board.appendChild(entry);
+    });
+
+  } catch (error) {
+    console.log("Leaderboard load error:", error);
+  }
+}
+
+function createLeaderboard() {
+  if (document.getElementById("leaderboard")) return;
+
+  const board = document.createElement("div");
+  board.id = "leaderboard";
+  board.style.cssText =
+    "background:#222;padding:18px;margin:15px;border-radius:12px;color:white;text-align:center;";
+
+  document.body.appendChild(board);
+
+  const button = document.createElement("button");
+  button.textContent = "✏️ Change Username";
+const accountButton = document.createElement("button");
+accountButton.textContent = "🔐 Sign Up / Log In";
+
+
+accountButton.onclick = async () => {
+  // Check existing login first
+  const { data: { session }, error: sessionError } =
+    await supabase.auth.getSession();
+
+  if (sessionError) {
+    alert("Login check failed: " + sessionError.message);
+    return;
+  }
+
+  if (session) {
+    const { data: account, error } = await supabase
+      .from("player_accounts")
+      .select("username")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (error) {
+      alert("Account check failed: " + error.message);
+      return;
+    }
+
+    if (account) {
+      playerUsername = account.username;
+      localStorage.setItem("carClickerUsername", playerUsername);
+      await loadLeaderboard();
+      alert("You're already logged in as " + playerUsername + "! 🎉");
+      return;
+    }
+  }
+
+  const overlay = document.createElement("div");
+
+  overlay.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    background:rgba(0,0,0,0.88);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+    box-sizing:border-box;
+  `;
+
+  overlay.innerHTML = `
+    <div style="
+      background:#21132f;
+      color:white;
+      padding:28px;
+      border-radius:20px;
+      width:100%;
+      max-width:380px;
+      text-align:center;
+      border:2px solid #a855f7;
+      box-shadow:0 0 30px #8b5cf6;
+      font-family:Arial,sans-serif;
+      box-sizing:border-box;
+    ">
+      <div style="font-size:45px">🏎️</div>
+      <h1 style="color:#d8b4fe;margin:8px">CAR CLICKER</h1>
+      <p style="color:#c4b5fd">WELCOME BACK, DRIVER!</p>
+
+      <input id="ccUsername" placeholder="Choose a username"
+        maxlength="16" style="display:none;box-sizing:border-box;width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;">
+
+      <input id="ccEmail" type="email" placeholder="Email address"
+        style="box-sizing:border-box;width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;">
+
+      <input id="ccPassword" type="password" placeholder="Password"
+        style="box-sizing:border-box;width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;">
+
+      <label style="font-size:13px;color:#ddd">
+        <input type="checkbox" id="ccShowPassword"> Show password
+      </label>
+
+      <button id="ccSubmit" style="display:block;width:100%;padding:14px;margin-top:15px;background:#9333ea;color:white;border:0;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;">LOG IN</button>
+
+      <button id="ccSwitch" style="background:none;color:#d8b4fe;border:0;padding:14px;cursor:pointer;">Need an account? Sign up</button>
+
+      <p id="ccMessage" style="font-size:13px;color:#fca5a5;overflow-wrap:anywhere"></p>
+
+      <button id="ccClose" style="background:#49345e;color:white;border:0;padding:10px 20px;border-radius:8px;cursor:pointer;">CLOSE</button>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  let signup = false;
+  const $cc = id => overlay.querySelector("#" + id);
+
+  $cc("ccSwitch").onclick = () => {
+    signup = !signup;
+    $cc("ccUsername").style.display = signup ? "block" : "none";
+    $cc("ccSubmit").textContent = signup ? "CREATE ACCOUNT" : "LOG IN";
+    $cc("ccSwitch").textContent = signup
+      ? "Already have an account? Log in"
+      : "Need an account? Sign up";
+    $cc("ccMessage").textContent = "";
+  };
+
+  $cc("ccShowPassword").onchange = event => {
+    $cc("ccPassword").type = event.target.checked ? "text" : "password";
+  };
+
+  $cc("ccClose").onclick = () => overlay.remove();
+
+  $cc("ccSubmit").onclick = async () => {
+    const email = $cc("ccEmail").value.trim();
+    const password = $cc("ccPassword").value;
+    const username = $cc("ccUsername").value.trim();
+
+    if (!email || !password || (signup && !username)) {
+      $cc("ccMessage").textContent = "Please fill in all the boxes.";
+      return;
+    }
+
+    if (signup && username.length > 16) {
+      $cc("ccMessage").textContent = "Username must be 16 characters or less.";
+      return;
+    }
+
+    $cc("ccSubmit").disabled = true;
+    $cc("ccSubmit").textContent = "PLEASE WAIT...";
+    $cc("ccMessage").textContent = "";
+
+    try {
+      const result = signup
+        ? await supabase.auth.signUp({ email, password })
+        : await supabase.auth.signInWithPassword({ email, password });
+
+      if (result.error) throw result.error;
+
+      const user = result.data.user;
+
+      if (!user || !result.data.session) {
+        $cc("ccMessage").textContent = "Check your email to confirm your account.";
+        $cc("ccSubmit").disabled = false;
+        $cc("ccSubmit").textContent = signup ? "CREATE ACCOUNT" : "LOG IN";
+        return;
+      }
+
+      const { data: account, error } = await supabase
+        .from("player_accounts")
+        .select("username")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (account) {
+        playerUsername = account.username;
+      } else if (signup) {
+        playerUsername = username.slice(0, 16);
+
+        const { error: insertError } = await supabase
+          .from("player_accounts")
+          .insert({
+            user_id: user.id,
+            username: playerUsername,
+            best_points: Math.floor(points)
+          });
+
+        if (insertError) throw insertError;
+      } else {
+        throw new Error("Account username not found.");
+      }
+
+      // Load the correct account's saved game after login
+await loadFromCloud();
+
+localStorage.setItem("carClickerUsername", playerUsername);
+await loadLeaderboard();
+
+overlay.remove();
+      alert("Welcome, " + playerUsername + "! 🎉");
+
+    } catch (error) {
+      $cc("ccMessage").textContent = error.message;
+      $cc("ccSubmit").disabled = false;
+      $cc("ccSubmit").textContent = signup ? "CREATE ACCOUNT" : "LOG IN";
+    }
+  };
+};
+
+
+
+
+
+document.body.appendChild(accountButton);
+  button.onclick = async () => {
+    const newName = prompt("Choose your username (maximum 16 characters):");
+
+    if (!newName || !newName.trim()) return;
+
+    playerUsername = newName.trim().slice(0, 16);
+    localStorage.setItem("carClickerUsername", playerUsername);
+
+    await saveLeaderboardScore();
+    await loadLeaderboard();
+  };
+
+  document.body.appendChild(button);
+}
+
+createLeaderboard();
+
+(async () => {
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if (session) {
+    await loadFromCloud();
+  }
+
+  await saveLeaderboardScore();
+  await loadLeaderboard();
+})();
+setInterval(() => {
+  saveToCloud();
+}, 5000);
+
+setInterval(async () => {
+  await saveLeaderboardScore();
+  await loadLeaderboard();
+}, 30000);
+
+
+// ==============================
+// CLICK-TO-EXPAND GAME SECTIONS
+// ==============================
+
+const expandableSections = [
+  { name: "CAR PARTS", id: "upgrades" },
+  { name: "GARAGE INCOME", id: "incomeUpgrades" }
+];
+
+expandableSections.forEach(section => {
+  const heading = [...document.querySelectorAll("h1, h2, h3, h4")]
+    .find(h => h.textContent.toUpperCase().includes(section.name));
+
+  const content = document.getElementById(section.id);
+
+  if (!heading || !content) return;
+
+  heading.insertAdjacentElement("afterend", content);
+
+  content.style.display = "none";
+  heading.style.cursor = "pointer";
+  heading.style.userSelect = "none";
+  heading.title = "Click to show or hide";
+
+  const arrow = document.createElement("span");
+  arrow.textContent = " ▼";
+  arrow.style.color = "#a78bfa";
+  heading.appendChild(arrow);
+
+  heading.addEventListener("click", () => {
+    const isHidden = content.style.display === "none";
+
+    content.style.display = isHidden ? "block" : "none";
+    arrow.textContent = isHidden ? " ▲" : " ▼";
+  });
+});
+
+// Remove old popup menu
+const oldShopButton = document.getElementById("upgradeShopButton");
+if (oldShopButton) oldShopButton.remove();
+
+const oldShopOverlay = document.getElementById("upgradeShopOverlay");
+if (oldShopOverlay) oldShopOverlay.remove();
+
+// END OF GAME SCRIPT
+})();
