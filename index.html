@@ -98,6 +98,44 @@
   line-height: 1.6;
 }
 
+/* GARAGE COLLAPSE BUTTONS */
+.garage-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border: none;
+  background: transparent;
+  color: #c4b5fd;
+  font-size: 18px;
+  font-weight: 900;
+  text-align: left;
+  cursor: pointer;
+}
+
+.garage-toggle:hover {
+  color: #a855f7;
+}
+
+.garage-arrow {
+  display: inline-block;
+  color: #a855f7;
+  font-size: 16px;
+  transition: transform .2s ease;
+}
+
+.garage-content.is-collapsed {
+  display: none !important;
+}
+
+.garage-description {
+  color: #aaa6c3;
+  font-size: 13px;
+  margin-top: 0;
+}
+
 @media(max-width:600px) {
   .update-board {
     padding: 14px;
@@ -105,6 +143,10 @@
 
   .update-grid {
     grid-template-columns: 1fr;
+  }
+
+  .garage-toggle {
+    font-size: 16px;
   }
 }
 </style>
@@ -227,15 +269,38 @@
         <p>Unlock cars, collect vehicles and choose your next ride.</p>
       </header>
 
+      <!-- CAR GARAGE -->
       <section class="shop">
-        <h2 id="garageToggle" class="toggle-heading">🚗 YOUR GARAGE <span>▼</span></h2>
-        <div id="garage" class="upgrade-list"></div>
+
+        <button
+          class="garage-toggle"
+          id="garageToggle"
+          type="button"
+          aria-expanded="false">
+          <span>🚗 YOUR GARAGE</span>
+          <span class="garage-arrow" id="carGarageArrow">▶</span>
+        </button>
+
+        <div id="garage" class="upgrade-list garage-content is-collapsed"></div>
+
       </section>
 
+      <!-- MOTORBIKE GARAGE -->
       <section class="shop">
-        <h2>🏍️ MOTORBIKE GARAGE</h2>
-        <p>Unlock and collect motorbikes!</p>
-        <div id="bikeGarage" class="upgrade-list"></div>
+
+        <button
+          class="garage-toggle"
+          id="bikeGarageToggle"
+          type="button"
+          aria-expanded="false">
+          <span>🏍️ MOTORBIKE GARAGE</span>
+          <span class="garage-arrow" id="bikeGarageArrow">▶</span>
+        </button>
+
+        <p class="garage-description">Unlock and collect motorbikes!</p>
+
+        <div id="bikeGarage" class="upgrade-list garage-content is-collapsed"></div>
+
       </section>
 
     </section>
@@ -307,16 +372,22 @@
 
 <script>
 (() => {
+
+  /* SCREEN NAVIGATION */
   const buttons = document.querySelectorAll("[data-screen]");
   const screens = document.querySelectorAll(".screen");
 
   function showScreen(screenId) {
+
     screens.forEach(screen => {
       screen.classList.toggle("active", screen.id === screenId);
     });
 
     buttons.forEach(button => {
-      button.classList.toggle("active", button.dataset.screen === screenId);
+      button.classList.toggle(
+        "active",
+        button.dataset.screen === screenId
+      );
     });
 
     if (screenId === "progressScreen") {
@@ -328,38 +399,67 @@
       }
     }
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
   }
 
   buttons.forEach(button => {
     button.addEventListener("click", () => {
+
       if (button.classList.contains("active")) {
         showScreen("homeScreen");
       } else {
         showScreen(button.dataset.screen);
       }
+
     });
   });
 
-  // GARAGE OPEN / CLOSE
-  const heading = document.getElementById("garageToggle");
-  const garage = document.getElementById("garage");
 
-  if (heading && garage) {
-    heading.addEventListener("click", () => {
-      const closed = garage.dataset.closed === "true";
+  /* GARAGE OPEN / CLOSE */
+  function setupGarageToggle(buttonId, garageId, arrowId) {
 
-      if (closed) {
-        garage.style.setProperty("display", "grid", "important");
-        garage.dataset.closed = "false";
-        heading.querySelector("span").textContent = "▼";
-      } else {
-        garage.style.setProperty("display", "none", "important");
-        garage.dataset.closed = "true";
-        heading.querySelector("span").textContent = "▲";
-      }
+    const button = document.getElementById(buttonId);
+    const garage = document.getElementById(garageId);
+    const arrow = document.getElementById(arrowId);
+
+    if (!button || !garage || !arrow) return;
+
+    // Always start closed
+    garage.classList.add("is-collapsed");
+    button.setAttribute("aria-expanded", "false");
+    arrow.textContent = "▶";
+
+    button.addEventListener("click", () => {
+
+      const isOpening = garage.classList.contains("is-collapsed");
+
+      garage.classList.toggle("is-collapsed", !isOpening);
+
+      arrow.textContent = isOpening ? "▼" : "▶";
+
+      button.setAttribute(
+        "aria-expanded",
+        String(isOpening)
+      );
+
     });
   }
+
+  // Set up both garages separately
+  setupGarageToggle(
+    "garageToggle",
+    "garage",
+    "carGarageArrow"
+  );
+
+  setupGarageToggle(
+    "bikeGarageToggle",
+    "bikeGarage",
+    "bikeGarageArrow"
+  );
 
 })();
 </script>
