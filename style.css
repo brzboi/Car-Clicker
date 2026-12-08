@@ -191,7 +191,7 @@ button {
   padding: 35px 0 20px;
 }
 
-/* OLD-STYLE EXPANDABLE UPDATE BANNER */
+/* UPDATE BANNER */
 .old-update-banner {
   margin: 10px 0 25px;
   overflow: hidden;
@@ -428,7 +428,7 @@ button {
   cursor: pointer;
 }
 
-/* Common generated car / upgrade cards */
+/* GENERATED CAR AND UPGRADE CARDS */
 .garage-car,
 .upgrade,
 .upgrade-card,
@@ -639,5 +639,44 @@ a:focus-visible {
 
   .online-indicator {
     font-size: 9px;
+  }
+}
+
+/* =====================================
+   GARAGE PHOTO SIZE FIX
+===================================== */
+
+#garage,
+#bikeGarage {
+  width: 100%;
+  min-width: 0;
+}
+
+#garage > *,
+#bikeGarage > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+#garage img,
+#bikeGarage img {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 125px !important;
+  min-height: 0 !important;
+  max-height: 125px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  margin: 0 auto 10px !important;
+  border-radius: 9px;
+}
+
+@media (max-width: 650px) {
+  #garage img,
+  #bikeGarage img {
+    height: 105px !important;
+    max-height: 105px !important;
   }
 }
