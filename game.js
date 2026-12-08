@@ -793,7 +793,7 @@ async function loadLeaderboard() {
         `${index + 1}. ${player.username} — ${Number(player.best_points).toLocaleString()} points`;
 
      if (player.user_id === OWNER_ID) {
-  entry.textContent += " 👑 BRZBOI OWNER";
+  entry.textContent += " 👑OWNER👑";
 }
 
 if (player.username.toLowerCase() === "codestar123") {
