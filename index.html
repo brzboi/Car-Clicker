@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-
 <body>
+
 <div class="app-shell">
 
   <aside class="sidebar">
@@ -44,48 +44,11 @@
         <p class="subtitle">Build your garage. Upgrade your ride. Become a legend.</p>
       </header>
 
-      <!-- OLD-STYLE EXPANDABLE UPDATE BANNER -->
-      <section class="old-update-banner">
-        <button class="old-update-toggle" id="updateToggle"
-                type="button" aria-expanded="false"
-                aria-controls="updateContent">
-          <span>🚨 BIG UPDATE! CAR CLICKER 🏁</span>
-          <span class="update-click-text">
-            CLICK TO OPEN <span id="updateArrow">▼</span>
-          </span>
-        </button>
-
-        <div class="old-update-content" id="updateContent" hidden>
-          <h2>🔥 WHAT'S NEW?</h2>
-          <ul>
-            <li>✨ Brand new Car Clicker dashboard</li>
-            <li>🚗 New garage design and car collections</li>
-            <li>🏎️ Supercar, Performance and Classic garages</li>
-            <li>🔧 Improved upgrade shop design</li>
-            <li>🏆 Updated progression screen</li>
-            <li>🏁 Racing mode still available</li>
-          </ul>
-          <p class="update-footer">MORE UPDATES COMING SOON!</p>
-        </div>
-      </section>
-
       <section class="stats">
-        <div>
-          <span>CAR POINTS</span>
-          <strong id="score">0</strong>
-        </div>
-        <div>
-          <span>PER CLICK</span>
-          <strong id="power">1</strong>
-        </div>
-        <div>
-          <span>TOTAL CLICKS</span>
-          <strong id="clicks">0</strong>
-        </div>
-        <div>
-          <span>POINTS PER SECOND</span>
-          <strong id="income">0</strong>
-        </div>
+        <div><span>CAR POINTS</span><strong id="score">0</strong></div>
+        <div><span>PER CLICK</span><strong id="power">1</strong></div>
+        <div><span>TOTAL CLICKS</span><strong id="clicks">0</strong></div>
+        <div><span>POINTS PER SECOND</span><strong id="income">0</strong></div>
       </section>
 
       <section class="click-area">
@@ -100,21 +63,33 @@
         <p id="status">Your BMW M4 is ready!</p>
 
         <div class="stage" id="stage">
-          <button id="faceButton" class="face-button"
-                  type="button" aria-label="Click your car">
-            <img id="carImage"
-                 src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1000"
-                 alt="BMW M4">
+          <button id="faceButton" class="face-button" type="button" aria-label="Click your car">
+            <img
+              id="carImage"
+              src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1000"
+              alt="BMW M4">
           </button>
           <span class="float" id="float"></span>
         </div>
 
         <p class="hint">TAP YOUR CAR TO EARN POINTS</p>
       </section>
+
+      <!-- SMALL UPDATE NOTICE -->
+      <div class="game-update">
+        <div class="game-update-icon">🏁</div>
+        <div class="game-update-text">
+          <strong>GAME UPDATES</strong>
+          <span>New features, cars and improvements coming soon!</span>
+        </div>
+        <span class="game-update-version">V2.0</span>
+      </div>
+
     </section>
 
     <!-- GARAGE -->
     <section class="screen" id="garageScreen">
+
       <header class="page-heading">
         <p class="eyebrow">YOUR COLLECTION</p>
         <h1>MY GARAGE</h1>
@@ -122,7 +97,7 @@
       </header>
 
       <section class="shop">
-        <h2>🚗 YOUR GARAGE</h2>
+        <h2 id="garageToggle" class="toggle-heading">🚗 YOUR GARAGE <span>▼</span></h2>
         <div id="garage" class="upgrade-list"></div>
       </section>
 
@@ -131,10 +106,12 @@
         <p>Unlock and collect motorbikes!</p>
         <div id="bikeGarage" class="upgrade-list"></div>
       </section>
+
     </section>
 
     <!-- UPGRADES -->
     <section class="screen" id="upgradesScreen">
+
       <header class="page-heading">
         <p class="eyebrow">BUILD A BETTER RIDE</p>
         <h1>UPGRADE SHOP</h1>
@@ -156,10 +133,12 @@
         </div>
         <div id="incomeUpgrades" class="upgrade-list"></div>
       </section>
+
     </section>
 
     <!-- PROGRESSION -->
     <section class="screen" id="progressScreen">
+
       <header class="page-heading">
         <p class="eyebrow">BECOME A LEGEND</p>
         <h1>PROGRESSION</h1>
@@ -187,6 +166,7 @@
         <button id="reset" class="reset" type="button">Reset Game</button>
         <p class="credit">Car Clicker • Build your dream garage!</p>
       </footer>
+
     </section>
 
   </main>
@@ -208,16 +188,10 @@
       button.classList.toggle("active", button.dataset.screen === screenId);
     });
 
-    if (screenId === "upgradesScreen") {
-      const parts = document.getElementById("upgrades");
-      const businesses = document.getElementById("incomeUpgrades");
-      if (parts) parts.style.display = "grid";
-      if (businesses) businesses.style.display = "grid";
-    }
-
     if (screenId === "progressScreen") {
       const board = document.getElementById("leaderboard");
       const mount = document.getElementById("leaderboardMount");
+
       if (board && mount && board.parentElement !== mount) {
         mount.appendChild(board);
       }
@@ -228,22 +202,34 @@
 
   buttons.forEach(button => {
     button.addEventListener("click", () => {
-      showScreen(button.dataset.screen);
+      if (button.classList.contains("active")) {
+        showScreen("homeScreen");
+      } else {
+        showScreen(button.dataset.screen);
+      }
     });
   });
 
-  const toggle = document.getElementById("updateToggle");
-  const content = document.getElementById("updateContent");
-  const arrow = document.getElementById("updateArrow");
+  // GARAGE OPEN / CLOSE
+  const heading = document.getElementById("garageToggle");
+  const garage = document.getElementById("garage");
 
-  if (toggle && content && arrow) {
-    toggle.addEventListener("click", () => {
-      const open = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!open));
-      content.hidden = open;
-      arrow.textContent = open ? "▼" : "▲";
+  if (heading && garage) {
+    heading.addEventListener("click", () => {
+      const closed = garage.dataset.closed === "true";
+
+      if (closed) {
+        garage.style.setProperty("display", "grid", "important");
+        garage.dataset.closed = "false";
+        heading.querySelector("span").textContent = "▼";
+      } else {
+        garage.style.setProperty("display", "none", "important");
+        garage.dataset.closed = "true";
+        heading.querySelector("span").textContent = "▲";
+      }
     });
   }
+
 })();
 </script>
 
