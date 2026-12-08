@@ -1,773 +1,121 @@
 
 /* =====================================
-   CAR CLICKER - MAIN DESIGN
+   CAR CLICKER - GARAGE FINAL FIX
 ===================================== */
 
-* {
-  box-sizing: border-box;
-}
-
-:root {
-  --bg: #080812;
-  --panel: #11111f;
-  --panel2: #19192b;
-  --purple: #a855f7;
-  --purple2: #7c3aed;
-  --blue: #3b82f6;
-  --text: #f5f3ff;
-  --muted: #aaa6c3;
-  --border: rgba(168, 85, 247, 0.25);
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at 75% 0%, #29205a 0, transparent 35%),
-    var(--bg);
-  color: var(--text);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-button {
-  font: inherit;
-}
-
-/* =====================================
-   MAIN LAYOUT
-===================================== */
-
-.app-shell {
-  display: grid;
-  grid-template-columns: 245px minmax(0, 1fr);
-  min-height: 100vh;
-}
-
-/* =====================================
-   SIDEBAR
-===================================== */
-
-.sidebar {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  padding: 28px 18px;
-  display: flex;
-  flex-direction: column;
-  background: rgba(12, 12, 27, 0.96);
-  border-right: 1px solid var(--border);
-}
-
-.brand {
-  font-size: 21px;
-  font-weight: 1000;
-  letter-spacing: 1px;
-  color: white;
-  margin: 5px 0 38px;
-}
-
-.sidebar-label {
-  color: #817b9d;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 2px;
-  margin: 0 0 12px 10px;
-}
-
-.main-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.nav-link {
-  width: 100%;
-  display: block;
-  padding: 14px 13px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: #c5c0d9;
-  text-decoration: none;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.nav-link:hover {
-  background: #211b3c;
-  color: white;
-}
-
-.nav-link.active {
-  color: white;
-  background: linear-gradient(100deg, #7134c8, #315cc8);
-  border-color: #9b6cff;
-  box-shadow: 0 5px 20px rgba(124, 58, 237, 0.2);
-}
-
-.sidebar-bottom {
-  margin-top: auto;
-  padding: 15px 5px 0;
-  border-top: 1px solid var(--border);
-  color: #77718f;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
-/* =====================================
-   MAIN CONTENT
-===================================== */
-
-.app-main {
-  width: 100%;
-  max-width: 1500px;
-  min-width: 0;
-  margin: 0 auto;
-  padding: 25px 34px 50px;
-}
-
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border);
-}
-
-.topbar-title {
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 2px;
-  color: #c4b5fd;
-}
-
-.online-indicator {
-  color: #4ade80;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
-/* =====================================
-   PAGE SCREENS
-===================================== */
-
-.screen {
-  display: none;
-  animation: screenIn 0.25s ease;
-}
-
-.screen.active {
-  display: block;
-}
-
-@keyframes screenIn {
-  from {
-    opacity: 0;
-    transform: translateY(7px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* =====================================
-   HEADINGS
-===================================== */
-
-.hero {
-  padding: 35px 0 20px;
-}
-
-.hero h1,
-.page-heading h1 {
-  margin: 7px 0;
-  font-size: clamp(30px, 5vw, 48px);
-  font-weight: 1000;
-  letter-spacing: 1px;
-}
-
-.eyebrow {
-  color: #a78bfa;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 2px;
-  margin: 0;
-}
-
-.subtitle,
-.page-heading p:last-child {
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.page-heading {
-  padding: 35px 0 20px;
-}
-
-/* =====================================
-   STATS
-===================================== */
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 13px;
-  margin: 15px 0 25px;
-}
-
-.stats > div {
-  min-width: 0;
-  padding: 19px;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: linear-gradient(145deg, #19172d, #10101e);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-}
-
-.stats span {
-  display: block;
-  margin-bottom: 9px;
-  color: #a9a2c5;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
-.stats strong {
-  display: block;
-  overflow-wrap: anywhere;
-  color: white;
-  font-size: clamp(19px, 2.5vw, 27px);
-  font-weight: 1000;
-}
-
-/* =====================================
-   FEATURED CAR
-===================================== */
-
-.click-area {
-  margin-top: 20px;
-  padding: 25px;
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  background: linear-gradient(145deg, #171529, #10101c);
-  text-align: center;
-}
-
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  text-align: left;
-}
-
-.section-heading h2 {
-  margin: 6px 0;
-  font-size: 22px;
-}
-
-.live-tag {
-  color: #4ade80;
-  font-size: 10px;
-  font-weight: 900;
-}
-
-#status {
-  color: #c4b5fd;
-  font-weight: 700;
-}
-
-.stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 260px;
-  margin: 15px 0;
-  overflow: hidden;
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  border-radius: 15px;
-  background:
-    radial-gradient(ellipse at center bottom, #39226b 0, transparent 65%),
-    linear-gradient(180deg, #111323, #090a14);
-}
-
-.face-button {
-  width: min(100%, 650px);
-  padding: 10px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  transition: transform 0.15s;
-}
-
-.face-button:hover {
-  transform: scale(1.025);
-}
-
-.face-button:active {
-  transform: scale(0.97);
-}
-
-.face-button img {
-  display: block;
-  width: 100%;
-  max-height: 330px;
-  object-fit: contain;
-  border-radius: 12px;
-}
-
-.float {
-  position: absolute;
-  pointer-events: none;
-}
-
-.hint {
-  color: #a78bfa;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 2px;
-}
-
-/* =====================================
-   UPDATE NOTICE AT BOTTOM
-===================================== */
-
-.bottom-update {
-  margin-top: 30px;
-  padding: 20px;
-  border: 1px solid rgba(168, 85, 247, 0.35);
-  border-radius: 14px;
-  background: linear-gradient(135deg, #17132d, #101a35);
-}
-
-.bottom-update-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #c4b5fd;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
-.bottom-update h3 {
-  color: white;
-  margin: 18px 0 8px;
-}
-
-.bottom-update p {
-  color: #aaa6c3;
-  line-height: 1.6;
-}
-
-.bottom-update-footer {
-  margin-top: 15px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(168, 85, 247, 0.2);
-  color: #60a5fa;
-  font-size: 10px;
-  font-weight: 900;
-}
-
-/* =====================================
-   SHOP PANELS
-===================================== */
-
-.shop {
-  margin: 20px 0;
-  padding: 22px;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  background: linear-gradient(145deg, #171529, #10101c);
-}
-
-.shop h2 {
-  margin-top: 0;
-  font-size: 19px;
-}
-
-.shop p,
-.shop-heading span {
-  color: var(--muted);
-}
-
-.shop-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.shop-heading h2 {
-  margin-bottom: 15px;
-}
-
-/* =====================================
-   GARAGE GRID
-===================================== */
-
-#garage,
-#bikeGarage {
+/* Garage category layout */
+#garage {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  align-items: stretch;
-  gap: 15px !important;
-  width: 100%;
-  min-width: 0;
+  gap: 18px !important;
+  align-items: start !important;
+  width: 100% !important;
 }
 
-/* Each garage item */
-#garage > *,
-#bikeGarage > * {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 9px;
-
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  min-height: 0;
-
-  padding: 15px !important;
-
+/* Category panels */
+#garage > div,
+#garage > section {
+  display: block !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  padding: 16px !important;
   border: 1px solid rgba(168, 85, 247, 0.3) !important;
-  border-radius: 13px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, #171529, #10101e) !important;
+  overflow: hidden !important;
+}
+
+/* Individual car cards */
+#garage button {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+
+  padding: 14px !important;
+  margin: 0 0 12px !important;
 
   background: linear-gradient(145deg, #19172d, #10101e) !important;
   color: #f5f3ff !important;
 
-  text-align: center;
-  white-space: normal !important;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-  font-size: 13px;
-  font-weight: 800;
+  border: 1px solid rgba(168, 85, 247, 0.3) !important;
+  border-radius: 12px !important;
 
-  overflow: hidden;
-  transition: 0.2s;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.6 !important;
+
+  text-align: center !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
 }
 
-/* Garage buttons */
-#garage button,
-#bikeGarage button {
-  white-space: normal !important;
-  overflow-wrap: anywhere;
-  text-align: center;
-  color: #f5f3ff !important;
-}
-
-/* Garage photos */
-#garage img,
-#bikeGarage img {
+/* Smaller car photos */
+#garage button img,
+#garage img {
   display: block !important;
-
   width: 100% !important;
-  max-width: 100% !important;
-
+  max-width: 230px !important;
   height: 125px !important;
-  min-height: 0 !important;
   max-height: 125px !important;
-
   object-fit: contain !important;
-  object-position: center !important;
-
-  margin: 0 auto 8px !important;
-  border-radius: 9px;
+  margin: 0 auto !important;
 }
 
-/* Garage card hover */
-#garage > *:hover,
-#bikeGarage > *:hover {
-  border-color: #8b5cf6 !important;
+/* Hover */
+#garage button:hover {
   background: linear-gradient(145deg, #211d39, #151b32) !important;
-  box-shadow: 0 5px 18px rgba(124, 58, 237, 0.15);
+  border-color: #a855f7 !important;
+  box-shadow: 0 5px 18px rgba(124, 58, 237, 0.18);
 }
 
-/* Garage text */
-#garage h3,
-#garage p,
-#garage span,
-#bikeGarage h3,
-#bikeGarage p,
-#bikeGarage span {
-  max-width: 100%;
-  color: #f5f3ff;
-  overflow-wrap: anywhere;
-}
-
-/* =====================================
-   UPGRADE LISTS
-===================================== */
-
-.upgrade-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 13px;
-}
-
-.upgrade-list > * {
-  min-width: 0;
-}
-
-.upgrade,
-.upgrade-card,
-.business-card {
-  padding: 15px;
-  border: 1px solid rgba(168, 85, 247, 0.22);
-  border-radius: 12px;
-  background: #19182b;
-  color: white;
-}
-
-.upgrade:hover,
-.upgrade-card:hover,
-.business-card:hover {
-  border-color: #9b6cff;
-  background: #211d39;
-}
-
-.upgrade-list button {
-  border: 1px solid #6941b5;
-  border-radius: 9px;
-  padding: 10px 14px;
-  background: linear-gradient(100deg, #7134c8, #315cc8);
-  color: white;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.upgrade-list button:hover {
-  filter: brightness(1.15);
-}
-
-/* =====================================
-   REBIRTH
-===================================== */
-
-.rebirth-panel {
-  border-color: rgba(251, 191, 36, 0.35);
-  background: linear-gradient(135deg, #241b37, #171329);
-}
-
-#rebirthButton {
-  padding: 13px 24px;
-  border: 0;
-  border-radius: 9px;
-  background: linear-gradient(100deg, #9333ea, #2563eb);
-  color: white;
-  font-weight: 1000;
-  cursor: pointer;
-}
-
-#rebirthButton:hover {
-  filter: brightness(1.15);
-}
-
-/* =====================================
-   LEADERBOARD
-===================================== */
-
-#leaderboard,
-#leaderboardMount {
-  width: 100%;
-}
-
-#leaderboard {
-  overflow-x: auto;
-}
-
-#leaderboard table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-#leaderboard th,
-#leaderboard td {
-  padding: 12px;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-}
-
-#leaderboard th {
-  color: #c4b5fd;
-  font-size: 11px;
-}
-
-/* =====================================
-   FOOTER
-===================================== */
-
-footer {
-  padding: 20px 0;
+/* Category headings */
+#garage h2,
+#garage h3 {
+  color: #f5f3ff !important;
   text-align: center;
 }
 
-.reset {
-  padding: 11px 18px;
-  border: 1px solid #ef4444;
-  border-radius: 9px;
-  background: #38151e;
-  color: #fecaca;
-  font-weight: 900;
-  cursor: pointer;
+/* Bike garage */
+#bikeGarage button {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  background: #19172d !important;
+  color: white !important;
+  border: 1px solid rgba(168, 85, 247, 0.3) !important;
+  border-radius: 12px !important;
+  padding: 14px !important;
 }
 
-.credit {
-  color: #77718f;
-  font-size: 11px;
+#bikeGarage img {
+  width: 100% !important;
+  max-width: 230px !important;
+  height: 125px !important;
+  object-fit: contain !important;
 }
 
-/* =====================================
-   FOCUS EFFECTS
-===================================== */
-
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid #c4b5fd;
-  outline-offset: 3px;
-}
-
-/* =====================================
-   TABLET
-===================================== */
-
-@media (max-width: 900px) {
-  .app-shell {
-    grid-template-columns: 190px minmax(0, 1fr);
-  }
-
-  .app-main {
-    padding: 20px;
-  }
-
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Mobile */
+@media (max-width: 750px) {
+  #garage {
+    grid-template-columns: 1fr !important;
   }
 }
 
-/* =====================================
-   MOBILE
-===================================== */
-
-@media (max-width: 650px) {
-  .app-shell {
-    display: block;
-  }
-
-  .sidebar {
-    position: relative;
-    width: 100%;
-    height: auto;
-    padding: 15px;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .brand {
-    margin: 4px 0 15px;
-  }
-
-  .sidebar-label,
-  .sidebar-bottom {
-    display: none;
-  }
-
-  .main-nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-  }
-
-  .nav-link {
-    padding: 12px 9px;
-    font-size: 11px;
-  }
-
-  .app-main {
-    padding: 15px;
-  }
-
-  .topbar {
-    padding-bottom: 14px;
-  }
-
-  .hero {
-    padding-top: 25px;
-  }
-
-  .stats {
-    gap: 9px;
-  }
-
-  .stats > div {
-    padding: 13px;
-  }
-
-  .click-area,
-  .shop {
-    padding: 16px;
-  }
-
-  .stage {
-    min-height: 190px;
-  }
-
-  .upgrade-list {
-    grid-template-columns: 1fr;
-  }
-
-  #garage,
-  #bikeGarage {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px !important;
-  }
-
-  #garage > *,
-  #bikeGarage > * {
-    padding: 10px !important;
-    font-size: 11px;
-  }
-
+@media (max-width: 500px) {
+  #garage button img,
   #garage img,
   #bikeGarage img {
-    height: 100px !important;
-    max-height: 100px !important;
-  }
-}
-
-/* =====================================
-   SMALL PHONES
-===================================== */
-
-@media (max-width: 380px) {
-  .stats {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .topbar-title {
-    font-size: 10px;
-  }
-
-  .online-indicator {
-    font-size: 9px;
-  }
-
-  #garage,
-  #bikeGarage {
-    grid-template-columns: 1fr !important;
+    height: 105px !important;
+    max-height: 105px !important;
   }
 }
