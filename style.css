@@ -854,6 +854,85 @@ a:focus-visible {
   }
 
   .update-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr;#
+
+     
+/* ==========================================
+   CAR CLICKER - GARAGE COLLAPSE FIX
+========================================== */
+
+/* Garage headings */
+.garage-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border: none;
+  background: transparent;
+  color: #c4b5fd;
+  font-size: 18px;
+  font-weight: 900;
+  text-align: left;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+
+.garage-toggle:hover {
+  color: #a855f7;
+}
+
+/* Arrow */
+.garage-arrow {
+  display: inline-block;
+  color: #a855f7;
+  font-size: 16px;
+  transition: transform .2s ease;
+}
+
+/* THE IMPORTANT FIX:
+   These selectors override the old grid !important rules. */
+#garage.garage-content.is-collapsed,
+#bikeGarage.garage-content.is-collapsed {
+  display: none !important;
+}
+
+/* Keep garages as grids when opened */
+#garage.garage-content:not(.is-collapsed) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+#bikeGarage.garage-content:not(.is-collapsed) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+/* Description */
+.garage-description {
+  color: #aaa6c3;
+  font-size: 13px;
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+  #garage.garage-content:not(.is-collapsed) {
+    grid-template-columns: 1fr !important;
+  }
+
+  #bikeGarage.garage-content:not(.is-collapsed) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .garage-toggle {
+    font-size: 16px;
   }
 }
+
+@media (max-width: 380px) {
+  #bikeGarage.garage-content:not(.is-collapsed) {
+    grid-template-columns: 1fr !important;
+  }
+}
+
