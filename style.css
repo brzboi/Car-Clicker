@@ -922,5 +922,68 @@ a:focus-visible {
 
   #bikeGarage:not(.is-collapsed) {
     grid-template-columns: 1fr !important;
+
+     
+/* =================================
+   CAR CLICKER - NEON CAR PARTS THEME
+================================= */
+
+:root {
+  --bg: #080812;
+  --panel: #11111f;
+  --panel2: #19192b;
+  --purple: #a855f7;
+  --purple2: #7c3aed;
+  --blue: #3b82f6;
+}
+
+/* Parts section */
+.shop:has(#parts),
+.shop:has(#carParts) {
+  background: linear-gradient(145deg, #11111f, #171326) !important;
+  border: 1px solid #7c3aed66 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 0 20px #7c3aed18 !important;
+  padding: 20px !important;
+}
+
+/* Parts heading */
+.shop:has(#parts) h2,
+.shop:has(#carParts) h2 {
+  color: #c084fc !important;
+  text-shadow: 0 0 10px #a855f744;
+}
+
+/* Upgrade cards */
+#parts button,
+#carParts button,
+.upgrade-list button {
+  background: linear-gradient(145deg, #19192b, #11111f) !important;
+  color: #ffffff !important;
+  border: 1px solid #7c3aed88 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 3px 12px #00000055 !important;
+  font-weight: 700 !important;
+  transition: 0.2s ease !important;
+}
+
+/* Hover effect */
+#parts button:hover,
+#carParts button:hover,
+.upgrade-list button:hover {
+  background: linear-gradient(135deg, #4c1d95, #1e3a8a) !important;
+  border-color: #a855f7 !important;
+  box-shadow: 0 0 16px #9333ea66 !important;
+  transform: translateY(-2px);
+}
+
+/* Disabled upgrades */
+#parts button:disabled,
+#carParts button:disabled {
+  opacity: 0.55 !important;
+  filter: saturate(0.6);
+  cursor: not-allowed !important;
+}
+
   }
 }
