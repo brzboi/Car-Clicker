@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
 
   // ==========================================
-  // CAR CLICKER SOUND SYSTEM
+  // SOUND SYSTEM
   // ==========================================
 
   async function playHorn() {
@@ -27,10 +27,7 @@
       oscillator2.frequency.value = 440;
 
       gain.gain.setValueAtTime(0.2, audioContext.currentTime);
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        audioContext.currentTime + 0.7
-      );
+      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.7);
 
       oscillator1.connect(gain);
       oscillator2.connect(gain);
@@ -38,7 +35,6 @@
 
       oscillator1.start();
       oscillator2.start();
-
       oscillator1.stop(audioContext.currentTime + 0.7);
       oscillator2.stop(audioContext.currentTime + 0.7);
     } catch (error) {
@@ -59,16 +55,12 @@
     { name: "McLaren 720S", price: 25000000, boost: 5, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/2018_Mclaren_720S.jpg" },
     { name: "Ferrari 488", price: 100000000, boost: 7, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ferrari_488_GT3.jpg" },
     { name: "Purple Audi R8 (CC)", price: 1000000000, boost: 10, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Audi_R8_V10.jpg" },
-
-    // SUPERCAR GARAGE
     { name: "Mercedes-AMG GT R", price: 1500000000, boost: 11, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes-AMG_GT_R.jpg" },
     { name: "Lamborghini Aventador SVJ", price: 2500000000, boost: 12, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Lamborghini_Aventador_SVJ.jpg" },
     { name: "Porsche 918 Spyder", price: 4000000000, boost: 14, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Porsche_918_Spyder.jpg" },
     { name: "Koenigsegg Jesko", price: 5000000000, boost: 15, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Koenigsegg_Jesko.jpg" },
     { name: "McLaren P1", price: 6000000000, boost: 16, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/McLaren_P1.jpg" },
     { name: "Bugatti Chiron", price: 1000000000, boost: 17, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Blue_Bugatti_Chiron.jpg" },
-
-    // PERFORMANCE GARAGE
     { name: "BMW M3 Competition", price: 250000000, boost: 8, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/BMW_M3.jpg" },
     { name: "Mercedes-AMG A45", price: 180000000, boost: 7, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes_A45_AMG.jpg" },
     { name: "Volkswagen Golf R Mk7", price: 120000000, boost: 6, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Golf_R_mk7_side_view.jpg" },
@@ -78,8 +70,6 @@
     { name: "Toyota GR Yaris", price: 130000000, boost: 7, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Toyota_GR_Yaris.jpg" },
     { name: "Golf GTI Clubsport", price: 110000000, boost: 6, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/VW_Golf_VIII_GTI_Clubsport.jpg" },
     { name: "Nissan 370Z Nismo", price: 140000000, boost: 7, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/2017_Nissan_370Z_Nismo.jpg" },
-
-    // CLASSIC GARAGE
     { name: "Ford Focus ST225", price: 75000000, boost: 6, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ford_Focus_ST_Facelift.JPG" },
     { name: "Audi RS3 (1st Gen 8P)", price: 200000000, boost: 8, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Audi_RS3_%288PA%29_2013-07-17_16.13.00.jpg" },
     { name: "Mitsubishi Evo 9", price: 250000000, boost: 8, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Lancer_Evo_IX.jpg" },
@@ -107,7 +97,9 @@
   ];
 
   // ==========================================
-  // CAR PARTS + HYPERCAR TECHNOLOGY
+  // UPGRADES
+  // bonus = CLICK POWER ONLY
+  // incomeBonus = PASSIVE INCOME ONLY
   // ==========================================
 
   const parts = [
@@ -128,23 +120,26 @@
     { name: "Carbon Fibre Upgrade", description: "+250,000 points per click", price: 15000000, bonus: 250000, incomeBonus: 0, growth: 2 },
     { name: "Electric Turbo", description: "+600,000 points per click", price: 40000000, bonus: 600000, incomeBonus: 0, growth: 2 },
 
-    // HYPERCAR TECHNOLOGY
+    // HYPERCAR TECHNOLOGY — CLICK UPGRADES
 
     { name: "Launch Control Pro", description: "+1.2M points per click", price: 2500000, bonus: 1200000, incomeBonus: 0, growth: 2 },
     { name: "Twin Turbo V2", description: "+2.5M points per click", price: 7500000, bonus: 2500000, incomeBonus: 0, growth: 2 },
     { name: "Titanium Exhaust", description: "+5M points per click", price: 20000000, bonus: 5000000, incomeBonus: 0, growth: 2 },
     { name: "Race ECU V2", description: "+12M points per click", price: 60000000, bonus: 12000000, incomeBonus: 0, growth: 2 },
-    { name: "Hybrid Boost System", description: "+25M points per second", price: 150000000, bonus: 0, incomeBonus: 25000000, growth: 2 },
     { name: "Track-Only Engine", description: "+50M points per click", price: 400000000, bonus: 50000000, incomeBonus: 0, growth: 2 },
-    { name: "Carbon Ceramic Brakes", description: "+100M points per second", price: 1000000000, bonus: 0, incomeBonus: 100000000, growth: 2 },
     { name: "Active Aero Kit", description: "+250M points per click", price: 3000000000, bonus: 250000000, incomeBonus: 0, growth: 2 },
     { name: "V12 Twin Turbo", description: "+500M points per click", price: 10000000000, bonus: 500000000, incomeBonus: 0, growth: 2 },
-    { name: "Prototype Hypercar Engine", description: "+1B points per second", price: 30000000000, bonus: 0, incomeBonus: 1000000000, growth: 2 },
     { name: "Le Mans Racing Setup", description: "+2.5B points per click", price: 100000000000, bonus: 2500000000, incomeBonus: 0, growth: 2 },
-    { name: "Formula One Power Unit", description: "+5B points per second", price: 300000000000, bonus: 0, incomeBonus: 5000000000, growth: 2 },
     { name: "Experimental V16", description: "+12B points per click", price: 1000000000000, bonus: 12000000000, incomeBonus: 0, growth: 2 },
-    { name: "Ultimate Race Computer", description: "+25B points per second", price: 5000000000000, bonus: 0, incomeBonus: 25000000000, growth: 2 },
-    { name: "THE GOD ENGINE", description: "+100B points per click", price: 25000000000000, bonus: 100000000000, incomeBonus: 0, growth: 2 }
+    { name: "THE GOD ENGINE", description: "+100B points per click", price: 25000000000000, bonus: 100000000000, incomeBonus: 0, growth: 2 },
+
+    // HYPERCAR TECHNOLOGY — PASSIVE UPGRADES
+
+    { name: "Hybrid Boost System", description: "+25M points per second", price: 150000000, bonus: 0, incomeBonus: 25000000, growth: 2 },
+    { name: "Carbon Ceramic Brakes", description: "+100M points per second", price: 1000000000, bonus: 0, incomeBonus: 100000000, growth: 2 },
+    { name: "Prototype Hypercar Engine", description: "+1B points per second", price: 30000000000, bonus: 0, incomeBonus: 1000000000, growth: 2 },
+    { name: "Formula One Power Unit", description: "+5B points per second", price: 300000000000, bonus: 0, incomeBonus: 5000000000, growth: 2 },
+    { name: "Ultimate Race Computer", description: "+25B points per second", price: 5000000000000, bonus: 0, incomeBonus: 25000000000, growth: 2 }
   ];
 
   // ==========================================
@@ -200,21 +195,12 @@
       rebirths = Number(saved.rebirths) || 0;
 
       selectedCar = Number(saved.selectedCar) || 0;
-      unlockedCars = Array.isArray(saved.unlockedCars)
-        ? saved.unlockedCars
-        : [0];
+      unlockedCars = Array.isArray(saved.unlockedCars) ? saved.unlockedCars : [0];
 
-      selectedBike = Number.isInteger(saved.selectedBike)
-        ? saved.selectedBike
-        : -1;
+      selectedBike = Number.isInteger(saved.selectedBike) ? saved.selectedBike : -1;
+      unlockedBikes = Array.isArray(saved.unlockedBikes) ? saved.unlockedBikes.filter(i => i !== 0) : [];
 
-      unlockedBikes = Array.isArray(saved.unlockedBikes)
-        ? saved.unlockedBikes.filter(i => i !== 0)
-        : [];
-
-      const oldPartLevels = Array.isArray(saved.partLevels)
-        ? saved.partLevels
-        : [];
+      const oldPartLevels = Array.isArray(saved.partLevels) ? saved.partLevels : [];
 
       partLevels = parts.map((_, i) =>
         Math.max(0, Number(oldPartLevels[i]) || 0)
@@ -276,7 +262,7 @@
   }
 
   // ==========================================
-  // MULTIPLIERS AND STATS
+  // MULTIPLIERS
   // ==========================================
 
   function multiplier() {
@@ -293,27 +279,33 @@
     return carBoost * bikeBoost;
   }
 
+  // ==========================================
+  // CALCULATE STATS
+  // CLICK AND PASSIVE ARE SEPARATE
+  // ==========================================
+
   function calculateStats() {
-    perClick = 1 + parts.reduce(
-      (total, part, i) =>
-        total + part.bonus * (partLevels[i] || 0),
-      0
-    );
+    // ONLY click upgrades count here.
+    perClick = 1 + parts.reduce((total, part, i) => {
+      return total + (Number(part.bonus) || 0) * (partLevels[i] || 0);
+    }, 0);
 
-    const businessIncome = businesses.reduce(
-      (total, business, i) =>
-        total + business.bonus * (businessLevels[i] || 0),
-      0
-    ) * 1.5;
+    // Businesses generate passive income.
+    const businessIncome = businesses.reduce((total, business, i) => {
+      return total + business.bonus * (businessLevels[i] || 0);
+    }, 0) * 1.5;
 
-    const upgradeIncome = parts.reduce(
-      (total, part, i) =>
-        total + (part.incomeBonus || 0) * (partLevels[i] || 0),
-      0
-    );
+    // ONLY passive upgrades count here.
+    const upgradeIncome = parts.reduce((total, part, i) => {
+      return total + (Number(part.incomeBonus) || 0) * (partLevels[i] || 0);
+    }, 0);
 
     income = businessIncome + upgradeIncome;
   }
+
+  // ==========================================
+  // NUMBER FORMATTING
+  // ==========================================
 
   function format(number) {
     if (number < 1000) {
@@ -332,6 +324,10 @@
     return value.toFixed(1) + units[unit];
   }
 
+  // ==========================================
+  // UPDATE STATS
+  // ==========================================
+
   function updateStats() {
     calculateStats();
 
@@ -343,9 +339,7 @@
       );
     }
 
-    if ($("clicks")) {
-      $("clicks").textContent = format(clicks);
-    }
+    if ($("clicks")) $("clicks").textContent = format(clicks);
 
     if ($("income")) {
       $("income").textContent = format(
@@ -420,9 +414,7 @@
         const selected = selectedCar === i;
 
         const button = document.createElement("button");
-        button.className = "upgrade garage-car" +
-          (selected ? " selected-car" : "");
-
+        button.className = "upgrade garage-car" + (selected ? " selected-car" : "");
         button.disabled = !unlocked && points < car.price;
 
         const image = document.createElement("img");
@@ -430,10 +422,7 @@
         image.src = car.image;
         image.alt = car.name;
         image.loading = "lazy";
-
-        image.onerror = () => {
-          image.style.display = "none";
-        };
+        image.onerror = () => image.style.display = "none";
 
         const details = document.createElement("span");
         details.className = "garage-car-details";
@@ -452,7 +441,6 @@
 
         const price = document.createElement("span");
         price.className = "price";
-
         price.textContent = unlocked
           ? (selected ? "SELECTED" : "SELECT")
           : format(car.price) + " points";
@@ -506,10 +494,7 @@
       img.style.width = "130px";
       img.style.height = "85px";
       img.style.objectFit = "contain";
-
-      img.onerror = () => {
-        img.style.display = "none";
-      };
+      img.onerror = () => img.style.display = "none";
 
       const details = document.createElement("span");
       details.className = "garage-car-details";
@@ -528,7 +513,6 @@
 
       const price = document.createElement("span");
       price.className = "price";
-
       price.textContent = unlocked
         ? (selected ? "SELECTED" : "SELECT")
         : format(bike.price) + " points";
@@ -554,19 +538,25 @@
 
   // ==========================================
   // CAR PART UPGRADES
+  // SEPARATE CLICK AND PASSIVE GROUPS
   // ==========================================
 
   function renderParts() {
-    if (!$("upgrades")) return;
+    const container = $("upgrades");
+    if (!container) return;
 
-    $("upgrades").innerHTML = "";
+    container.innerHTML = "";
+
+    const clickHeading = document.createElement("h3");
+    clickHeading.className = "upgrade-category-heading";
+    clickHeading.textContent = "🖱️ CLICK POWER UPGRADES";
+    container.appendChild(clickHeading);
 
     parts.forEach((part, i) => {
-      const level = partLevels[i] || 0;
+      if ((part.bonus || 0) <= 0) return;
 
-      const cost = Math.floor(
-        part.price * Math.pow(part.growth, level)
-      );
+      const level = partLevels[i] || 0;
+      const cost = Math.floor(part.price * Math.pow(part.growth, level));
 
       const button = document.createElement("button");
       button.className = "upgrade";
@@ -575,8 +565,7 @@
       const left = document.createElement("span");
 
       const name = document.createElement("strong");
-      name.textContent =
-        part.name + " (Level " + level + ")";
+      name.textContent = part.name + " (Level " + level + ")";
 
       const detail = document.createElement("small");
       detail.textContent = part.description;
@@ -599,23 +588,19 @@
         saveGame();
       });
 
-      $("upgrades").appendChild(button);
+      container.appendChild(button);
     });
-  }
 
-  // ==========================================
-  // BUSINESS UPGRADES
-  // ==========================================
+    const passiveHeading = document.createElement("h3");
+    passiveHeading.className = "upgrade-category-heading";
+    passiveHeading.textContent = "⚡ PASSIVE INCOME TECHNOLOGY";
+    container.appendChild(passiveHeading);
 
-  function renderBusinesses() {
-    if (!$("incomeUpgrades")) return;
+    parts.forEach((part, i) => {
+      if ((part.incomeBonus || 0) <= 0) return;
 
-    $("incomeUpgrades").innerHTML = "";
-
-    businesses.forEach((business, i) => {
-      const cost = Math.floor(
-        business.price * Math.pow(business.growth, businessLevels[i])
-      );
+      const level = partLevels[i] || 0;
+      const cost = Math.floor(part.price * Math.pow(part.growth, level));
 
       const button = document.createElement("button");
       button.className = "upgrade";
@@ -624,14 +609,60 @@
       const left = document.createElement("span");
 
       const name = document.createElement("strong");
-      name.textContent =
-        business.name + " (Level " + businessLevels[i] + ")";
+      name.textContent = part.name + " (Level " + level + ")";
 
       const detail = document.createElement("small");
-      const rate = business.bonus * 1.5;
+      detail.textContent = part.description;
 
+      left.append(name, detail);
+
+      const price = document.createElement("span");
+      price.className = "price";
+      price.textContent = format(cost) + " points";
+
+      button.append(left, price);
+
+      button.addEventListener("click", () => {
+        if (points < cost) return;
+
+        points -= cost;
+        partLevels[i] = level + 1;
+
+        renderAll();
+        saveGame();
+      });
+
+      container.appendChild(button);
+    });
+  }
+
+  // ==========================================
+  // BUSINESS UPGRADES
+  // ==========================================
+
+  function renderBusinesses() {
+    const container = $("incomeUpgrades");
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    businesses.forEach((business, i) => {
+      const level = businessLevels[i] || 0;
+      const cost = Math.floor(business.price * Math.pow(business.growth, level));
+
+      const button = document.createElement("button");
+      button.className = "upgrade";
+      button.disabled = points < cost;
+
+      const left = document.createElement("span");
+
+      const name = document.createElement("strong");
+      name.textContent = business.name + " (Level " + level + ")";
+
+      const detail = document.createElement("small");
       detail.textContent =
-        "+" + rate.toLocaleString("en-GB") + " points per second";
+        "+" + (business.bonus * 1.5).toLocaleString("en-GB") +
+        " points per second";
 
       left.append(name, detail);
 
@@ -651,7 +682,7 @@
         saveGame();
       });
 
-      $("incomeUpgrades").appendChild(button);
+      container.appendChild(button);
     });
   }
 
@@ -695,8 +726,7 @@
     $("faceButton").addEventListener("click", () => {
       playHorn();
 
-      const earned =
-        perClick * multiplier() * vehicleMultiplier();
+      const earned = perClick * multiplier() * vehicleMultiplier();
 
       points += earned;
       clicks++;
@@ -720,7 +750,6 @@
   if ($("rebirthButton")) {
     $("rebirthButton").addEventListener("click", () => {
       const cost = Math.floor(1000000 * Math.pow(5, rebirths));
-
       if (points < cost) return;
 
       rebirths++;
@@ -729,7 +758,6 @@
 
       selectedCar = 0;
       unlockedCars = [0];
-
       selectedBike = -1;
       unlockedBikes = [];
 
@@ -770,7 +798,7 @@
   }
 
   // ==========================================
-  // GARAGE OPEN / CLOSE BUTTONS
+  // GARAGE OPEN / CLOSE
   // ==========================================
 
   function createGarageToggle(garageId, headingId, label, arrowId) {
@@ -781,11 +809,7 @@
     if (!parent) return;
 
     let heading = headingId ? $(headingId) : null;
-
-    if (!heading) {
-      heading = parent.querySelector("h2, h3");
-    }
-
+    if (!heading) heading = parent.querySelector("h2, h3");
     if (!heading) return;
 
     const cleanHeading = heading.cloneNode(true);
@@ -800,7 +824,6 @@
     heading.style.alignItems = "center";
     heading.style.width = "100%";
     heading.style.userSelect = "none";
-
     heading.textContent = label;
 
     const arrow = document.createElement("span");
@@ -809,18 +832,12 @@
     arrow.style.color = "#a855f7";
     arrow.style.marginLeft = "12px";
     arrow.style.flexShrink = "0";
-
     heading.appendChild(arrow);
 
     let isOpen = false;
 
     function updateToggle() {
-      garage.style.setProperty(
-        "display",
-        isOpen ? "grid" : "none",
-        "important"
-      );
-
+      garage.style.setProperty("display", isOpen ? "grid" : "none", "important");
       heading.setAttribute("aria-expanded", String(isOpen));
       arrow.textContent = isOpen ? "▼" : "▶";
     }
@@ -848,9 +865,7 @@
       if (!content) return;
 
       const heading = [...document.querySelectorAll("h1, h2, h3, h4")]
-        .find(h =>
-          h.textContent.toUpperCase().includes(section.name)
-        );
+        .find(h => h.textContent.toUpperCase().includes(section.name));
 
       if (!heading || heading.dataset.toggleReady === "yes") return;
 
@@ -864,7 +879,6 @@
       heading.appendChild(arrow);
 
       let isOpen = false;
-
       content.style.setProperty("display", "none", "important");
 
       heading.addEventListener("click", () => {
@@ -890,24 +904,13 @@
   renderAll();
   saveGame();
 
-  createGarageToggle(
-    "garage",
-    "garageToggle",
-    "🚗 YOUR GARAGE",
-    "carGarageArrow"
-  );
-
-  createGarageToggle(
-    "bikeGarage",
-    "bikeGarageToggle",
-    "🏍️ MOTORBIKE GARAGE",
-    "bikeGarageArrow"
-  );
+  createGarageToggle("garage", "garageToggle", "🚗 YOUR GARAGE", "carGarageArrow");
+  createGarageToggle("bikeGarage", "bikeGarageToggle", "🏍️ MOTORBIKE GARAGE", "bikeGarageArrow");
 
   setupExpandableSections();
 
   // ==========================================
-  // PASSIVE INCOME
+  // PASSIVE INCOME TIMER
   // ==========================================
 
   setInterval(() => {
@@ -924,21 +927,15 @@
   // SUPABASE CONNECTION
   // ==========================================
 
-  const SUPABASE_URL =
-    "https://nxfskhcsutfwantoeykm.supabase.co";
-
-  const SUPABASE_KEY =
-    "sb_publishable_kjT1BIzaM_IqBEHmyWuJbw__GfHTLOx";
+  const SUPABASE_URL = "https://nxfskhcsutfwantoeykm.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_kjT1BIzaM_IqBEHmyWuJbw__GfHTLOx";
 
   if (!window.supabase) {
     console.error("Supabase library has not loaded.");
     return;
   }
 
-  const supabase = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   // ==========================================
   // CLOUD SAVE SYSTEM
@@ -974,7 +971,6 @@
         }, { onConflict: "user_id" });
 
       if (error) throw error;
-
     } catch (error) {
       console.log("Cloud save error:", error);
     }
@@ -1017,8 +1013,7 @@
           },
           body: JSON.stringify({
             player_id: playerId,
-            username: "CarPlayer_" +
-              playerId.replace(/-/g, "").slice(0, 8),
+            username: "CarPlayer_" + playerId.replace(/-/g, "").slice(0, 8),
             last_seen: new Date().toISOString()
           })
         }
@@ -1048,15 +1043,11 @@
       );
 
       if (!onlineResponse.ok) {
-        throw new Error(
-          "Online count failed: " + await onlineResponse.text()
-        );
+        throw new Error("Online count failed: " + await onlineResponse.text());
       }
 
       if (!totalResponse.ok) {
-        throw new Error(
-          "Total count failed: " + await totalResponse.text()
-        );
+        throw new Error("Total count failed: " + await totalResponse.text());
       }
 
       const online = onlineResponse.headers.get("content-range");
@@ -1118,18 +1109,12 @@
       clicks = Number(saved.clicks) || 0;
       rebirths = Number(saved.rebirths) || 0;
       selectedCar = Number(saved.selectedCar) || 0;
-      unlockedCars = Array.isArray(saved.unlockedCars)
-        ? saved.unlockedCars
-        : [0];
 
-      selectedBike = Number.isInteger(saved.selectedBike)
-        ? saved.selectedBike
-        : -1;
+      unlockedCars = Array.isArray(saved.unlockedCars) ? saved.unlockedCars : [0];
+      selectedBike = Number.isInteger(saved.selectedBike) ? saved.selectedBike : -1;
+      unlockedBikes = Array.isArray(saved.unlockedBikes) ? saved.unlockedBikes : [];
 
-      unlockedBikes = Array.isArray(saved.unlockedBikes)
-        ? saved.unlockedBikes
-        : [];
-
+      // Expand older saves safely to include all current upgrades.
       partLevels = parts.map((_, i) =>
         Math.max(0, Number((saved.partLevels || [])[i]) || 0)
       );
@@ -1138,10 +1123,7 @@
         Math.max(0, Number((saved.businessLevels || [])[i]) || 0)
       );
 
-      selectedCar = Math.max(
-        0,
-        Math.min(cars.length - 1, selectedCar)
-      );
+      selectedCar = Math.max(0, Math.min(cars.length - 1, selectedCar));
 
       if (!unlockedCars.includes(0)) unlockedCars.unshift(0);
 
@@ -1250,11 +1232,8 @@
 
     const board = document.createElement("div");
     board.id = "leaderboard";
-
     board.style.cssText =
-      "background:#222;padding:18px;margin:15px;" +
-      "border-radius:12px;color:white;text-align:center;";
-
+      "background:#222;padding:18px;margin:15px;border-radius:12px;color:white;text-align:center;";
     document.body.appendChild(board);
 
     const button = document.createElement("button");
@@ -1325,19 +1304,14 @@
           <h1 style="color:#d8b4fe;margin:8px">CAR CLICKER</h1>
           <p style="color:#c4b5fd">WELCOME BACK, DRIVER!</p>
 
-          <input id="ccUsername"
-            placeholder="Choose a username"
+          <input id="ccUsername" placeholder="Choose a username"
             maxlength="16"
             style="display:none;box-sizing:border-box;width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;">
 
-          <input id="ccEmail"
-            type="email"
-            placeholder="Email address"
+          <input id="ccEmail" type="email" placeholder="Email address"
             style="box-sizing:border-box;width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;">
 
-          <input id="ccPassword"
-            type="password"
-            placeholder="Password"
+          <input id="ccPassword" type="password" placeholder="Password"
             style="box-sizing:border-box;width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;">
 
           <label style="font-size:13px;color:#ddd">
@@ -1346,37 +1320,20 @@
           </label>
 
           <button id="ccSubmit" style="
-            display:block;
-            width:100%;
-            padding:14px;
-            margin-top:15px;
-            background:#9333ea;
-            color:white;
-            border:0;
-            border-radius:10px;
-            font-weight:bold;
-            font-size:16px;
-            cursor:pointer;
+            display:block;width:100%;padding:14px;margin-top:15px;
+            background:#9333ea;color:white;border:0;border-radius:10px;
+            font-weight:bold;font-size:16px;cursor:pointer;
           ">LOG IN</button>
 
           <button id="ccSwitch" style="
-            background:none;
-            color:#d8b4fe;
-            border:0;
-            padding:14px;
-            cursor:pointer;
+            background:none;color:#d8b4fe;border:0;padding:14px;cursor:pointer;
           ">Need an account? Sign up</button>
 
-          <p id="ccMessage"
-            style="font-size:13px;color:#fca5a5;overflow-wrap:anywhere"></p>
+          <p id="ccMessage" style="font-size:13px;color:#fca5a5;overflow-wrap:anywhere"></p>
 
           <button id="ccClose" style="
-            background:#49345e;
-            color:white;
-            border:0;
-            padding:10px 20px;
-            border-radius:8px;
-            cursor:pointer;
+            background:#49345e;color:white;border:0;padding:10px 20px;
+            border-radius:8px;cursor:pointer;
           ">CLOSE</button>
         </div>
       `;
@@ -1389,11 +1346,8 @@
       $cc("ccSwitch").onclick = () => {
         signup = !signup;
 
-        $cc("ccUsername").style.display =
-          signup ? "block" : "none";
-
-        $cc("ccSubmit").textContent =
-          signup ? "CREATE ACCOUNT" : "LOG IN";
+        $cc("ccUsername").style.display = signup ? "block" : "none";
+        $cc("ccSubmit").textContent = signup ? "CREATE ACCOUNT" : "LOG IN";
 
         $cc("ccSwitch").textContent = signup
           ? "Already have an account? Log in"
@@ -1403,8 +1357,7 @@
       };
 
       $cc("ccShowPassword").onchange = event => {
-        $cc("ccPassword").type =
-          event.target.checked ? "text" : "password";
+        $cc("ccPassword").type = event.target.checked ? "text" : "password";
       };
 
       $cc("ccClose").onclick = () => overlay.remove();
@@ -1415,14 +1368,12 @@
         const username = $cc("ccUsername").value.trim();
 
         if (!email || !password || (signup && !username)) {
-          $cc("ccMessage").textContent =
-            "Please fill in all the boxes.";
+          $cc("ccMessage").textContent = "Please fill in all the boxes.";
           return;
         }
 
         if (signup && username.length > 16) {
-          $cc("ccMessage").textContent =
-            "Username must be 16 characters or less.";
+          $cc("ccMessage").textContent = "Username must be 16 characters or less.";
           return;
         }
 
@@ -1444,9 +1395,7 @@
               "Check your email to confirm your account.";
 
             $cc("ccSubmit").disabled = false;
-            $cc("ccSubmit").textContent =
-              signup ? "CREATE ACCOUNT" : "LOG IN";
-
+            $cc("ccSubmit").textContent = signup ? "CREATE ACCOUNT" : "LOG IN";
             return;
           }
 
@@ -1478,22 +1427,16 @@
 
           await loadFromCloud();
 
-          localStorage.setItem(
-            "carClickerUsername",
-            playerUsername
-          );
-
+          localStorage.setItem("carClickerUsername", playerUsername);
           await loadLeaderboard();
 
           overlay.remove();
-
           alert("Welcome, " + playerUsername + "! 🎉");
 
         } catch (error) {
           $cc("ccMessage").textContent = error.message;
           $cc("ccSubmit").disabled = false;
-          $cc("ccSubmit").textContent =
-            signup ? "CREATE ACCOUNT" : "LOG IN";
+          $cc("ccSubmit").textContent = signup ? "CREATE ACCOUNT" : "LOG IN";
         }
       };
     };
@@ -1501,18 +1444,11 @@
     document.body.appendChild(accountButton);
 
     button.onclick = async () => {
-      const newName = prompt(
-        "Choose your username (maximum 16 characters):"
-      );
-
+      const newName = prompt("Choose your username (maximum 16 characters):");
       if (!newName || !newName.trim()) return;
 
       playerUsername = newName.trim().slice(0, 16);
-
-      localStorage.setItem(
-        "carClickerUsername",
-        playerUsername
-      );
+      localStorage.setItem("carClickerUsername", playerUsername);
 
       const { data: { user } } = await supabase.auth.getUser();
 
@@ -1542,8 +1478,7 @@
   createLeaderboard();
 
   (async () => {
-    const { data: { session } } =
-      await supabase.auth.getSession();
+    const { data: { session } } = await supabase.auth.getSession();
 
     if (session) {
       await loadFromCloud();
@@ -1577,7 +1512,7 @@
   if (oldShopOverlay) oldShopOverlay.remove();
 
   // ==========================================
-  // END OF CAR CLICKER GAME
+  // END OF CAR CLICKER
   // ==========================================
 
 })();
