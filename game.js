@@ -1,3 +1,4 @@
+
 (() => {
   const $ = id => document.getElementById(id);
 
@@ -97,8 +98,6 @@
 
   // ==========================================
   // UPGRADES
-  // bonus = CLICK POWER
-  // incomeBonus = PASSIVE INCOME
   // ==========================================
 
   const parts = [
@@ -118,7 +117,6 @@
     { name: "Formula 1 Engine", description: "+100,000 points per click", price: 6000000, bonus: 100000, incomeBonus: 0, growth: 2 },
     { name: "Carbon Fibre Upgrade", description: "+250,000 points per click", price: 15000000, bonus: 250000, incomeBonus: 0, growth: 2 },
     { name: "Electric Turbo", description: "+600,000 points per click", price: 40000000, bonus: 600000, incomeBonus: 0, growth: 2 },
-
     { name: "Launch Control Pro", description: "+1.2M points per click", price: 2500000, bonus: 1200000, incomeBonus: 0, growth: 2 },
     { name: "Twin Turbo V2", description: "+2.5M points per click", price: 7500000, bonus: 2500000, incomeBonus: 0, growth: 2 },
     { name: "Titanium Exhaust", description: "+5M points per click", price: 20000000, bonus: 5000000, incomeBonus: 0, growth: 2 },
@@ -129,7 +127,6 @@
     { name: "Le Mans Racing Setup", description: "+2.5B points per click", price: 100000000000, bonus: 2500000000, incomeBonus: 0, growth: 2 },
     { name: "Experimental V16", description: "+12B points per click", price: 1000000000000, bonus: 12000000000, incomeBonus: 0, growth: 2 },
     { name: "THE GOD ENGINE", description: "+100B points per click", price: 25000000000000, bonus: 100000000000, incomeBonus: 0, growth: 2 },
-
     { name: "Hybrid Boost System", description: "+25M points per second", price: 150000000, bonus: 0, incomeBonus: 25000000, growth: 2 },
     { name: "Carbon Ceramic Brakes", description: "+100M points per second", price: 1000000000, bonus: 0, incomeBonus: 100000000, growth: 2 },
     { name: "Prototype Hypercar Engine", description: "+1B points per second", price: 30000000000, bonus: 0, incomeBonus: 1000000000, growth: 2 },
@@ -530,8 +527,7 @@
   }
 
   // ==========================================
-  // CAR PART UPGRADES
-  // FIXED UPGRADE LAYOUT
+  // COMBINED UPGRADE SHOP
   // ==========================================
 
   function renderParts() {
@@ -544,7 +540,6 @@
       const heading = document.createElement("h3");
       heading.className = "upgrade-category-heading";
       heading.textContent = text;
-
       container.appendChild(heading);
     }
 
@@ -589,34 +584,7 @@
       container.appendChild(button);
     }
 
-    // CLICK UPGRADES
-    createHeading("🖱️ CLICK POWER UPGRADES");
-
-    parts.forEach((part, i) => {
-      if ((part.bonus || 0) <= 0) return;
-      createUpgradeCard(part, i);
-    });
-
-    // PASSIVE UPGRADES
-    createHeading("⚡ PASSIVE INCOME TECHNOLOGY");
-
-    parts.forEach((part, i) => {
-      if ((part.incomeBonus || 0) <= 0) return;
-      createUpgradeCard(part, i);
-    });
-  }
-
-  // ==========================================
-  // BUSINESS UPGRADES
-  // ==========================================
-
-  function renderBusinesses() {
-    const container = $("incomeUpgrades");
-    if (!container) return;
-
-    container.innerHTML = "";
-
-    businesses.forEach((business, i) => {
+    function createBusinessCard(business, i) {
       const level = businessLevels[i] || 0;
       const cost = Math.floor(business.price * Math.pow(business.growth, level));
 
@@ -624,36 +592,69 @@
       button.className = "upgrade";
       button.disabled = points < cost;
 
-      const left = document.createElement("span");
+      const details = document.createElement("span");
+      details.className = "upgrade-details";
 
       const name = document.createElement("strong");
-      name.textContent = business.name + " (Level " + level + ")";
+      name.textContent = business.name;
 
-      const detail = document.createElement("small");
-      detail.textContent =
+      const levelText = document.createElement("small");
+      levelText.textContent = "Level " + level;
+
+      const description = document.createElement("small");
+      description.textContent =
         "+" + (business.bonus * 1.5).toLocaleString("en-GB") +
         " points per second";
 
-      left.append(name, detail);
+      details.append(name, levelText, description);
 
       const price = document.createElement("span");
       price.className = "price";
       price.textContent = format(cost) + " points";
 
-      button.append(left, price);
+      button.append(details, price);
 
       button.addEventListener("click", () => {
         if (points < cost) return;
 
         points -= cost;
-        businessLevels[i]++;
+        businessLevels[i] = level + 1;
 
         renderAll();
         saveGame();
       });
 
       container.appendChild(button);
+    }
+
+    // CATEGORY 1: CLICK POWER
+    createHeading("🖱️ CLICK POWER UPGRADES");
+
+    parts.forEach((part, i) => {
+      if ((part.bonus || 0) <= 0) return;
+      createUpgradeCard(part, i);
     });
+
+    // CATEGORY 2: PASSIVE TECHNOLOGY
+    createHeading("⚡ PASSIVE INCOME TECHNOLOGY");
+
+    parts.forEach((part, i) => {
+      if ((part.incomeBonus || 0) <= 0) return;
+      createUpgradeCard(part, i);
+    });
+
+    // CATEGORY 3: GARAGE BUSINESSES
+    createHeading("🏢 GARAGE BUSINESSES");
+
+    businesses.forEach((business, i) => {
+      createBusinessCard(business, i);
+    });
+  }
+
+  // Old separate business renderer is no longer needed.
+  function renderBusinesses() {
+    const oldContainer = $("incomeUpgrades");
+    if (oldContainer) oldContainer.innerHTML = "";
   }
 
   // ==========================================
@@ -825,43 +826,54 @@
   // ==========================================
 
   function setupExpandableSections() {
-    const sections = [
-      { name: "CAR PARTS", id: "upgrades" },
-      { name: "GARAGE INCOME", id: "incomeUpgrades" }
-    ];
+    const content = $("upgrades");
 
-    sections.forEach(section => {
-      const content = $(section.id);
-      if (!content) return;
+    // Remove the old separate Garage Income heading and container.
+    const oldBusinessHeading = [...document.querySelectorAll("h1, h2, h3, h4")]
+      .find(heading =>
+        heading.textContent.trim().toUpperCase().includes("GARAGE INCOME")
+      );
 
-      const heading = [...document.querySelectorAll("h1, h2, h3, h4")]
-        .find(h => h.textContent.toUpperCase().includes(section.name));
+    if (oldBusinessHeading) {
+      oldBusinessHeading.remove();
+    }
 
-      if (!heading || heading.dataset.toggleReady === "yes") return;
+    const oldBusinessContainer = $("incomeUpgrades");
+    if (oldBusinessContainer) {
+      oldBusinessContainer.remove();
+    }
 
-      heading.dataset.toggleReady = "yes";
-      heading.style.cursor = "pointer";
-      heading.style.userSelect = "none";
+    if (!content) return;
 
-      const arrow = document.createElement("span");
-      arrow.textContent = " ▼";
-      arrow.style.color = "#a855f7";
-      heading.appendChild(arrow);
+    const heading = [...document.querySelectorAll("h1, h2, h3, h4")]
+      .find(element =>
+        element.textContent.trim().toUpperCase().includes("CAR PARTS")
+      );
 
-      let isOpen = false;
-      content.style.setProperty("display", "none", "important");
+    if (!heading || heading.dataset.toggleReady === "yes") return;
 
-      heading.addEventListener("click", () => {
-        isOpen = !isOpen;
+    heading.dataset.toggleReady = "yes";
+    heading.style.cursor = "pointer";
+    heading.style.userSelect = "none";
 
-        content.style.setProperty(
-          "display",
-          isOpen ? "grid" : "none",
-          "important"
-        );
+    const arrow = document.createElement("span");
+    arrow.textContent = " ▼";
+    arrow.style.color = "#a855f7";
+    heading.appendChild(arrow);
 
-        arrow.textContent = isOpen ? " ▲" : " ▼";
-      });
+    let isOpen = false;
+    content.style.setProperty("display", "none", "important");
+
+    heading.addEventListener("click", () => {
+      isOpen = !isOpen;
+
+      content.style.setProperty(
+        "display",
+        isOpen ? "grid" : "none",
+        "important"
+      );
+
+      arrow.textContent = isOpen ? " ▲" : " ▼";
     });
   }
 
