@@ -51,7 +51,6 @@
   // ==========================================
 
   const cars = [
-    // ORIGINAL CARS
     { name: "BMW M4", price: 0, boost: 1, garage: "Performance", image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1000" },
     { name: "Toyota Supra", price: 25000, boost: 1.5, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/2023_Toyota_Supra.jpg" },
     { name: "Nissan GT-R", price: 150000, boost: 2, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/2017_Nissan_GT-R.jpg" },
@@ -108,26 +107,44 @@
   ];
 
   // ==========================================
-  // CAR PARTS
+  // CAR PARTS + HYPERCAR TECHNOLOGY
   // ==========================================
 
   const parts = [
-    { name: "Sports Exhaust", description: "+1 point per click", price: 25, bonus: 1, growth: 1.5 },
-    { name: "Racing Tyres", description: "+4 points per click", price: 120, bonus: 4, growth: 1.6 },
-    { name: "Turbocharger", description: "+15 points per click", price: 650, bonus: 15, growth: 1.7 },
-    { name: "ECU Remap", description: "+60 points per click", price: 3000, bonus: 60, growth: 1.8 },
-    { name: "Twin Turbo", description: "+100 points per click", price: 5000, bonus: 100, growth: 1.8 },
-    { name: "Nitro Boost", description: "+180 points per click", price: 8000, bonus: 180, growth: 1.9 },
-    { name: "Racing Engine", description: "+350 points per click", price: 15000, bonus: 350, growth: 1.9 },
-    { name: "Carbon Fibre Body", description: "+750 points per click", price: 30000, bonus: 750, growth: 2 },
-    { name: "Track Suspension", description: "+1,500 points per click", price: 60000, bonus: 1500, growth: 2 },
-    { name: "Launch Control", description: "+3,000 points per click", price: 120000, bonus: 3000, growth: 2 },
-    { name: "Supercharger", description: "+7,500 points per click", price: 300000, bonus: 7500, growth: 2 },
-    { name: "Racing Exhaust", description: "+15,000 points per click", price: 750000, bonus: 15000, growth: 2 },
-    { name: "Drift Setup", description: "+35,000 points per click", price: 2000000, bonus: 35000, growth: 2 },
-    { name: "Formula 1 Engine", description: "+100,000 points per click", price: 6000000, bonus: 100000, growth: 2 },
-    { name: "Carbon Fibre Upgrade", description: "+250,000 points per click", price: 15000000, bonus: 250000, growth: 2 },
-    { name: "Electric Turbo", description: "+600,000 points per click", price: 40000000, bonus: 600000, growth: 2 }
+    { name: "Sports Exhaust", description: "+1 point per click", price: 25, bonus: 1, incomeBonus: 0, growth: 1.5 },
+    { name: "Racing Tyres", description: "+4 points per click", price: 120, bonus: 4, incomeBonus: 0, growth: 1.6 },
+    { name: "Turbocharger", description: "+15 points per click", price: 650, bonus: 15, incomeBonus: 0, growth: 1.7 },
+    { name: "ECU Remap", description: "+60 points per click", price: 3000, bonus: 60, incomeBonus: 0, growth: 1.8 },
+    { name: "Twin Turbo", description: "+100 points per click", price: 5000, bonus: 100, incomeBonus: 0, growth: 1.8 },
+    { name: "Nitro Boost", description: "+180 points per click", price: 8000, bonus: 180, incomeBonus: 0, growth: 1.9 },
+    { name: "Racing Engine", description: "+350 points per click", price: 15000, bonus: 350, incomeBonus: 0, growth: 1.9 },
+    { name: "Carbon Fibre Body", description: "+750 points per click", price: 30000, bonus: 750, incomeBonus: 0, growth: 2 },
+    { name: "Track Suspension", description: "+1,500 points per click", price: 60000, bonus: 1500, incomeBonus: 0, growth: 2 },
+    { name: "Launch Control", description: "+3,000 points per click", price: 120000, bonus: 3000, incomeBonus: 0, growth: 2 },
+    { name: "Supercharger", description: "+7,500 points per click", price: 300000, bonus: 7500, incomeBonus: 0, growth: 2 },
+    { name: "Racing Exhaust", description: "+15,000 points per click", price: 750000, bonus: 15000, incomeBonus: 0, growth: 2 },
+    { name: "Drift Setup", description: "+35,000 points per click", price: 2000000, bonus: 35000, incomeBonus: 0, growth: 2 },
+    { name: "Formula 1 Engine", description: "+100,000 points per click", price: 6000000, bonus: 100000, incomeBonus: 0, growth: 2 },
+    { name: "Carbon Fibre Upgrade", description: "+250,000 points per click", price: 15000000, bonus: 250000, incomeBonus: 0, growth: 2 },
+    { name: "Electric Turbo", description: "+600,000 points per click", price: 40000000, bonus: 600000, incomeBonus: 0, growth: 2 },
+
+    // HYPERCAR TECHNOLOGY
+
+    { name: "Launch Control Pro", description: "+1.2M points per click", price: 2500000, bonus: 1200000, incomeBonus: 0, growth: 2 },
+    { name: "Twin Turbo V2", description: "+2.5M points per click", price: 7500000, bonus: 2500000, incomeBonus: 0, growth: 2 },
+    { name: "Titanium Exhaust", description: "+5M points per click", price: 20000000, bonus: 5000000, incomeBonus: 0, growth: 2 },
+    { name: "Race ECU V2", description: "+12M points per click", price: 60000000, bonus: 12000000, incomeBonus: 0, growth: 2 },
+    { name: "Hybrid Boost System", description: "+25M points per second", price: 150000000, bonus: 0, incomeBonus: 25000000, growth: 2 },
+    { name: "Track-Only Engine", description: "+50M points per click", price: 400000000, bonus: 50000000, incomeBonus: 0, growth: 2 },
+    { name: "Carbon Ceramic Brakes", description: "+100M points per second", price: 1000000000, bonus: 0, incomeBonus: 100000000, growth: 2 },
+    { name: "Active Aero Kit", description: "+250M points per click", price: 3000000000, bonus: 250000000, incomeBonus: 0, growth: 2 },
+    { name: "V12 Twin Turbo", description: "+500M points per click", price: 10000000000, bonus: 500000000, incomeBonus: 0, growth: 2 },
+    { name: "Prototype Hypercar Engine", description: "+1B points per second", price: 30000000000, bonus: 0, incomeBonus: 1000000000, growth: 2 },
+    { name: "Le Mans Racing Setup", description: "+2.5B points per click", price: 100000000000, bonus: 2500000000, incomeBonus: 0, growth: 2 },
+    { name: "Formula One Power Unit", description: "+5B points per second", price: 300000000000, bonus: 0, incomeBonus: 5000000000, growth: 2 },
+    { name: "Experimental V16", description: "+12B points per click", price: 1000000000000, bonus: 12000000000, incomeBonus: 0, growth: 2 },
+    { name: "Ultimate Race Computer", description: "+25B points per second", price: 5000000000000, bonus: 0, incomeBonus: 25000000000, growth: 2 },
+    { name: "THE GOD ENGINE", description: "+100B points per click", price: 25000000000000, bonus: 100000000000, incomeBonus: 0, growth: 2 }
   ];
 
   // ==========================================
@@ -195,9 +212,13 @@
         ? saved.unlockedBikes.filter(i => i !== 0)
         : [];
 
-      partLevels = Array.isArray(saved.partLevels)
+      const oldPartLevels = Array.isArray(saved.partLevels)
         ? saved.partLevels
-        : partLevels;
+        : [];
+
+      partLevels = parts.map((_, i) =>
+        Math.max(0, Number(oldPartLevels[i]) || 0)
+      );
 
       const oldBusinessLevels = Array.isArray(saved.businessLevels)
         ? saved.businessLevels
@@ -226,10 +247,6 @@
       selectedCar = Math.max(0, Math.min(cars.length - 1, selectedCar));
 
       if (!unlockedCars.includes(0)) unlockedCars.unshift(0);
-
-      partLevels = parts.map((_, i) =>
-        Math.max(0, Number(partLevels[i]) || 0)
-      );
 
       businessLevels = businesses.map((_, i) =>
         Math.max(0, Number(businessLevels[i]) || 0)
@@ -278,15 +295,24 @@
 
   function calculateStats() {
     perClick = 1 + parts.reduce(
-      (total, part, i) => total + part.bonus * partLevels[i],
+      (total, part, i) =>
+        total + part.bonus * (partLevels[i] || 0),
       0
     );
 
-    income = businesses.reduce(
+    const businessIncome = businesses.reduce(
       (total, business, i) =>
-        total + business.bonus * businessLevels[i],
+        total + business.bonus * (businessLevels[i] || 0),
       0
     ) * 1.5;
+
+    const upgradeIncome = parts.reduce(
+      (total, part, i) =>
+        total + (part.incomeBonus || 0) * (partLevels[i] || 0),
+      0
+    );
+
+    income = businessIncome + upgradeIncome;
   }
 
   function format(number) {
@@ -347,7 +373,6 @@
 
   function updateCar() {
     const car = cars[selectedCar];
-
     if (!car) return;
 
     if ($("carImage")) {
@@ -537,8 +562,10 @@
     $("upgrades").innerHTML = "";
 
     parts.forEach((part, i) => {
+      const level = partLevels[i] || 0;
+
       const cost = Math.floor(
-        part.price * Math.pow(part.growth, partLevels[i])
+        part.price * Math.pow(part.growth, level)
       );
 
       const button = document.createElement("button");
@@ -548,7 +575,8 @@
       const left = document.createElement("span");
 
       const name = document.createElement("strong");
-      name.textContent = part.name + " (Level " + partLevels[i] + ")";
+      name.textContent =
+        part.name + " (Level " + level + ")";
 
       const detail = document.createElement("small");
       detail.textContent = part.description;
@@ -565,7 +593,7 @@
         if (points < cost) return;
 
         points -= cost;
-        partLevels[i]++;
+        partLevels[i] = level + 1;
 
         renderAll();
         saveGame();
@@ -651,6 +679,7 @@
   // ==========================================
 
   function renderAll() {
+    calculateStats();
     updateStats();
     renderGarage();
     renderBikeGarage();
@@ -759,7 +788,6 @@
 
     if (!heading) return;
 
-    // Replace heading to remove any old conflicting click listeners.
     const cleanHeading = heading.cloneNode(true);
     heading.replaceWith(cleanHeading);
     heading = cleanHeading;
@@ -862,7 +890,6 @@
   renderAll();
   saveGame();
 
-  // Set up the garage toggles after the HTML exists.
   createGarageToggle(
     "garage",
     "garageToggle",
@@ -884,6 +911,8 @@
   // ==========================================
 
   setInterval(() => {
+    calculateStats();
+
     if (income > 0) {
       points += income * multiplier() * vehicleMultiplier();
       renderAll();
@@ -1089,14 +1118,25 @@
       clicks = Number(saved.clicks) || 0;
       rebirths = Number(saved.rebirths) || 0;
       selectedCar = Number(saved.selectedCar) || 0;
-      unlockedCars = saved.unlockedCars || [0];
+      unlockedCars = Array.isArray(saved.unlockedCars)
+        ? saved.unlockedCars
+        : [0];
+
       selectedBike = Number.isInteger(saved.selectedBike)
         ? saved.selectedBike
         : -1;
-      unlockedBikes = saved.unlockedBikes || [];
-      partLevels = saved.partLevels || Array(parts.length).fill(0);
-      businessLevels = saved.businessLevels ||
-        Array(businesses.length).fill(0);
+
+      unlockedBikes = Array.isArray(saved.unlockedBikes)
+        ? saved.unlockedBikes
+        : [];
+
+      partLevels = parts.map((_, i) =>
+        Math.max(0, Number((saved.partLevels || [])[i]) || 0)
+      );
+
+      businessLevels = businesses.map((_, i) =>
+        Math.max(0, Number((saved.businessLevels || [])[i]) || 0)
+      );
 
       selectedCar = Math.max(
         0,
@@ -1110,6 +1150,8 @@
       saveGame();
 
       cloudSaveReady = true;
+      await saveToCloud();
+
       return true;
 
     } catch (error) {
