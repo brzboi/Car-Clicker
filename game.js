@@ -1,4 +1,3 @@
-
 (() => {
   const $ = id => document.getElementById(id);
 
@@ -98,8 +97,8 @@
 
   // ==========================================
   // UPGRADES
-  // bonus = CLICK POWER ONLY
-  // incomeBonus = PASSIVE INCOME ONLY
+  // bonus = CLICK POWER
+  // incomeBonus = PASSIVE INCOME
   // ==========================================
 
   const parts = [
@@ -120,8 +119,6 @@
     { name: "Carbon Fibre Upgrade", description: "+250,000 points per click", price: 15000000, bonus: 250000, incomeBonus: 0, growth: 2 },
     { name: "Electric Turbo", description: "+600,000 points per click", price: 40000000, bonus: 600000, incomeBonus: 0, growth: 2 },
 
-    // HYPERCAR TECHNOLOGY — CLICK UPGRADES
-
     { name: "Launch Control Pro", description: "+1.2M points per click", price: 2500000, bonus: 1200000, incomeBonus: 0, growth: 2 },
     { name: "Twin Turbo V2", description: "+2.5M points per click", price: 7500000, bonus: 2500000, incomeBonus: 0, growth: 2 },
     { name: "Titanium Exhaust", description: "+5M points per click", price: 20000000, bonus: 5000000, incomeBonus: 0, growth: 2 },
@@ -132,8 +129,6 @@
     { name: "Le Mans Racing Setup", description: "+2.5B points per click", price: 100000000000, bonus: 2500000000, incomeBonus: 0, growth: 2 },
     { name: "Experimental V16", description: "+12B points per click", price: 1000000000000, bonus: 12000000000, incomeBonus: 0, growth: 2 },
     { name: "THE GOD ENGINE", description: "+100B points per click", price: 25000000000000, bonus: 100000000000, incomeBonus: 0, growth: 2 },
-
-    // HYPERCAR TECHNOLOGY — PASSIVE UPGRADES
 
     { name: "Hybrid Boost System", description: "+25M points per second", price: 150000000, bonus: 0, incomeBonus: 25000000, growth: 2 },
     { name: "Carbon Ceramic Brakes", description: "+100M points per second", price: 1000000000, bonus: 0, incomeBonus: 100000000, growth: 2 },
@@ -198,7 +193,9 @@
       unlockedCars = Array.isArray(saved.unlockedCars) ? saved.unlockedCars : [0];
 
       selectedBike = Number.isInteger(saved.selectedBike) ? saved.selectedBike : -1;
-      unlockedBikes = Array.isArray(saved.unlockedBikes) ? saved.unlockedBikes.filter(i => i !== 0) : [];
+      unlockedBikes = Array.isArray(saved.unlockedBikes)
+        ? saved.unlockedBikes.filter(i => i !== 0)
+        : [];
 
       const oldPartLevels = Array.isArray(saved.partLevels) ? saved.partLevels : [];
 
@@ -281,21 +278,17 @@
 
   // ==========================================
   // CALCULATE STATS
-  // CLICK AND PASSIVE ARE SEPARATE
   // ==========================================
 
   function calculateStats() {
-    // ONLY click upgrades count here.
     perClick = 1 + parts.reduce((total, part, i) => {
       return total + (Number(part.bonus) || 0) * (partLevels[i] || 0);
     }, 0);
 
-    // Businesses generate passive income.
     const businessIncome = businesses.reduce((total, business, i) => {
       return total + business.bonus * (businessLevels[i] || 0);
     }, 0) * 1.5;
 
-    // ONLY passive upgrades count here.
     const upgradeIncome = parts.reduce((total, part, i) => {
       return total + (Number(part.incomeBonus) || 0) * (partLevels[i] || 0);
     }, 0);
@@ -538,7 +531,7 @@
 
   // ==========================================
   // CAR PART UPGRADES
-  // SEPARATE CLICK AND PASSIVE GROUPS
+  // FIXED UPGRADE LAYOUT
   // ==========================================
 
   function renderParts() {
@@ -547,92 +540,69 @@
 
     container.innerHTML = "";
 
-    const clickHeading = document.createElement("h3");
-    clickHeading.className = "upgrade-category-heading";
-    clickHeading.textContent = "🖱️ CLICK POWER UPGRADES";
-    container.appendChild(clickHeading);
+    function createHeading(text) {
+      const heading = document.createElement("h3");
+      heading.className = "upgrade-category-heading";
+      heading.textContent = text;
+
+      container.appendChild(heading);
+    }
+
+    function createUpgradeCard(part, i) {
+      const level = partLevels[i] || 0;
+      const cost = Math.floor(part.price * Math.pow(part.growth, level));
+
+      const button = document.createElement("button");
+      button.className = "upgrade";
+      button.disabled = points < cost;
+
+      const details = document.createElement("span");
+      details.className = "upgrade-details";
+
+      const name = document.createElement("strong");
+      name.textContent = part.name;
+
+      const levelText = document.createElement("small");
+      levelText.textContent = "Level " + level;
+
+      const description = document.createElement("small");
+      description.textContent = part.description;
+
+      details.append(name, levelText, description);
+
+      const price = document.createElement("span");
+      price.className = "price";
+      price.textContent = format(cost) + " points";
+
+      button.append(details, price);
+
+      button.addEventListener("click", () => {
+        if (points < cost) return;
+
+        points -= cost;
+        partLevels[i] = level + 1;
+
+        renderAll();
+        saveGame();
+      });
+
+      container.appendChild(button);
+    }
+
+    // CLICK UPGRADES
+    createHeading("🖱️ CLICK POWER UPGRADES");
 
     parts.forEach((part, i) => {
       if ((part.bonus || 0) <= 0) return;
-
-      const level = partLevels[i] || 0;
-      const cost = Math.floor(part.price * Math.pow(part.growth, level));
-
-      const button = document.createElement("button");
-      button.className = "upgrade";
-      button.disabled = points < cost;
-
-      const left = document.createElement("span");
-
-      const name = document.createElement("strong");
-      name.textContent = part.name + " (Level " + level + ")";
-
-      const detail = document.createElement("small");
-      detail.textContent = part.description;
-
-      left.append(name, detail);
-
-      const price = document.createElement("span");
-      price.className = "price";
-      price.textContent = format(cost) + " points";
-
-      button.append(left, price);
-
-      button.addEventListener("click", () => {
-        if (points < cost) return;
-
-        points -= cost;
-        partLevels[i] = level + 1;
-
-        renderAll();
-        saveGame();
-      });
-
-      container.appendChild(button);
+      createUpgradeCard(part, i);
     });
 
-    const passiveHeading = document.createElement("h3");
-    passiveHeading.className = "upgrade-category-heading";
-    passiveHeading.textContent = "⚡ PASSIVE INCOME TECHNOLOGY";
-    container.appendChild(passiveHeading);
+    // PASSIVE UPGRADES
+    createHeading("⚡ PASSIVE INCOME TECHNOLOGY");
 
     parts.forEach((part, i) => {
       if ((part.incomeBonus || 0) <= 0) return;
-
-      const level = partLevels[i] || 0;
-      const cost = Math.floor(part.price * Math.pow(part.growth, level));
-
-      const button = document.createElement("button");
-      button.className = "upgrade";
-      button.disabled = points < cost;
-
-      const left = document.createElement("span");
-
-      const name = document.createElement("strong");
-      name.textContent = part.name + " (Level " + level + ")";
-
-      const detail = document.createElement("small");
-      detail.textContent = part.description;
-
-      left.append(name, detail);
-
-      const price = document.createElement("span");
-      price.className = "price";
-      price.textContent = format(cost) + " points";
-
-      button.append(left, price);
-
-      button.addEventListener("click", () => {
-        if (points < cost) return;
-
-        points -= cost;
-        partLevels[i] = level + 1;
-
-        renderAll();
-        saveGame();
-      });
-
-      container.appendChild(button);
+      createUpgradeCard(part, i);
     });
   }
 
@@ -1114,7 +1084,6 @@
       selectedBike = Number.isInteger(saved.selectedBike) ? saved.selectedBike : -1;
       unlockedBikes = Array.isArray(saved.unlockedBikes) ? saved.unlockedBikes : [];
 
-      // Expand older saves safely to include all current upgrades.
       partLevels = parts.map((_, i) =>
         Math.max(0, Number((saved.partLevels || [])[i]) || 0)
       );
@@ -1510,9 +1479,5 @@
 
   const oldShopOverlay = $("upgradeShopOverlay");
   if (oldShopOverlay) oldShopOverlay.remove();
-
-  // ==========================================
-  // END OF CAR CLICKER
-  // ==========================================
 
 })();
