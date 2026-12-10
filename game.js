@@ -42,25 +42,16 @@
     }
   }
 
-  // ==========================================
-  // CARS
+    // ==========================================
+  // CARS — 62 TOTAL
   // ==========================================
 
   const cars = [
+    // ORIGINAL CARS — PERFORMANCE
     { name: "BMW M4", price: 0, boost: 1, garage: "Performance", image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1000" },
     { name: "Toyota Supra", price: 25000, boost: 1.5, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/2023_Toyota_Supra.jpg" },
     { name: "Nissan GT-R", price: 150000, boost: 2, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/2017_Nissan_GT-R.jpg" },
-    { name: "Lamborghini Huracán", price: 1000000, boost: 3, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Lamborghini_Huracan.jpg" },
     { name: "Porsche 911 GT3 RS", price: 5000000, boost: 4, garage: "Performance", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Porsche_911_GT3_RS_%282022%29_1X7A7164.jpg/1280px-Porsche_911_GT3_RS_%282022%29_1X7A7164.jpg" },
-    { name: "McLaren 720S", price: 25000000, boost: 5, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/2018_Mclaren_720S.jpg" },
-    { name: "Ferrari 488", price: 100000000, boost: 7, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ferrari_488_GT3.jpg" },
-    { name: "Purple Audi R8 (CC)", price: 1000000000, boost: 10, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Audi_R8_V10.jpg" },
-    { name: "Mercedes-AMG GT R", price: 1500000000, boost: 11, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes-AMG_GT_R.jpg" },
-    { name: "Lamborghini Aventador SVJ", price: 2500000000, boost: 12, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Lamborghini_Aventador_SVJ.jpg" },
-    { name: "Porsche 918 Spyder", price: 4000000000, boost: 14, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Porsche_918_Spyder.jpg" },
-    { name: "Koenigsegg Jesko", price: 5000000000, boost: 15, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Koenigsegg_Jesko.jpg" },
-    { name: "McLaren P1", price: 6000000000, boost: 16, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/McLaren_P1.jpg" },
-    { name: "Bugatti Chiron", price: 1000000000, boost: 17, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Blue_Bugatti_Chiron.jpg" },
     { name: "BMW M3 Competition", price: 250000000, boost: 8, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/BMW_M3.jpg" },
     { name: "Mercedes-AMG A45", price: 180000000, boost: 7, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes_A45_AMG.jpg" },
     { name: "Volkswagen Golf R Mk7", price: 120000000, boost: 6, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Golf_R_mk7_side_view.jpg" },
@@ -70,6 +61,20 @@
     { name: "Toyota GR Yaris", price: 130000000, boost: 7, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Toyota_GR_Yaris.jpg" },
     { name: "Golf GTI Clubsport", price: 110000000, boost: 6, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/VW_Golf_VIII_GTI_Clubsport.jpg" },
     { name: "Nissan 370Z Nismo", price: 140000000, boost: 7, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/2017_Nissan_370Z_Nismo.jpg" },
+
+    // ORIGINAL SUPERCARS
+    { name: "Lamborghini Huracán", price: 1000000, boost: 3, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Lamborghini_Huracan.jpg" },
+    { name: "McLaren 720S", price: 25000000, boost: 5, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/2018_Mclaren_720S.jpg" },
+    { name: "Ferrari 488", price: 100000000, boost: 7, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ferrari_488_GT3.jpg" },
+    { name: "Purple Audi R8 (CC)", price: 1000000000, boost: 10, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Audi_R8_V10.jpg" },
+    { name: "Mercedes-AMG GT R", price: 1500000000, boost: 11, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes-AMG_GT_R.jpg" },
+    { name: "Lamborghini Aventador SVJ", price: 2500000000, boost: 12, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Lamborghini_Aventador_SVJ.jpg" },
+    { name: "Porsche 918 Spyder", price: 4000000000, boost: 14, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Porsche_918_Spyder.jpg" },
+    { name: "Koenigsegg Jesko", price: 5000000000, boost: 15, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Koenigsegg_Jesko.jpg" },
+    { name: "McLaren P1", price: 6000000000, boost: 16, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/McLaren_P1.jpg" },
+    { name: "Bugatti Chiron", price: 1000000000, boost: 17, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Blue_Bugatti_Chiron.jpg" },
+
+    // ORIGINAL CLASSICS
     { name: "Ford Focus ST225", price: 75000000, boost: 6, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ford_Focus_ST_Facelift.JPG" },
     { name: "Audi RS3 (1st Gen 8P)", price: 200000000, boost: 8, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Audi_RS3_%288PA%29_2013-07-17_16.13.00.jpg" },
     { name: "Mitsubishi Evo 9", price: 250000000, boost: 8, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Lancer_Evo_IX.jpg" },
@@ -78,23 +83,45 @@
     { name: "Honda NSX", price: 350000000, boost: 9, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Honda_NSX.jpg" },
     { name: "Ferrari F40", price: 2000000000, boost: 12, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ferrari_F40.jpg" },
     { name: "Honda Civic Type R FK8", price: 90000000, boost: 6, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Honda_CIVIC_TYPE_R_%28FK8%29.jpg" },
-    { name: "Subaru Impreza WRX STI", price: 120000000, boost: 7, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Subaru_WRX_STI.jpg" }
-  ];
+    { name: "Subaru Impreza WRX STI", price: 120000000, boost: 7, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Subaru_WRX_STI.jpg" },
 
-  // ==========================================
-  // MOTORBIKES
-  // ==========================================
+    // NEW SUPERCARS
+    { name: "Bugatti Bolide", price: 8000000000, boost: 19, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Bugatti_Bolide.jpg" },
+    { name: "Bugatti Tourbillon", price: 12000000000, boost: 21, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Bugatti_Tourbillon.jpg" },
+    { name: "Lamborghini Veneno", price: 7000000000, boost: 18, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Lamborghini_Veneno.jpg" },
+    { name: "Lamborghini Centenario", price: 6000000000, boost: 17, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Lamborghini_Centenario.jpg" },
+    { name: "Ferrari FXX-K Evo", price: 9000000000, boost: 20, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ferrari_FXX-K.jpg" },
+    { name: "McLaren Speedtail", price: 8500000000, boost: 19, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/McLaren_Speedtail.jpg" },
+    { name: "Aston Martin Valkyrie", price: 10000000000, boost: 21, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Aston_Martin_Valkyrie.jpg" },
+    { name: "Mercedes-AMG ONE", price: 11000000000, boost: 22, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes-AMG_One.jpg" },
+    { name: "Pagani Utopia", price: 9500000000, boost: 20, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Pagani_Utopia.jpg" },
+    { name: "Koenigsegg Jesko Absolut", price: 15000000000, boost: 25, garage: "Supercar", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Koenigsegg_Jesko_Absolut.jpg" },
 
-  const bikes = [
-    { name: "Yamaha R1", price: 100000, boost: 1.2, image: "https://commons.wikimedia.org/wiki/Special:FilePath/Yamaha_YZF-R1.jpg" },
-    { name: "Kawasaki Ninja H2R", price: 250000, boost: 1.5, image: "https://commons.wikimedia.org/wiki/Special:FilePath/Kawasaki_Ninja_H2R_right.JPG" },
-    { name: "Ducati Panigale V4", price: 500000, boost: 2, image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ducati_Panigale_V4_2026.jpg" },
-    { name: "BMW S1000RR", price: 750000, boost: 2.5, image: "https://commons.wikimedia.org/wiki/Special:FilePath/BMW_S1000RR.jpg" },
-    { name: "Suzuki Hayabusa", price: 1000000, boost: 3, image: "https://commons.wikimedia.org/wiki/Special:FilePath/Suzuki_Hayabusa_2025.jpg" },
-    { name: "Harley-Davidson Fat Boy", price: 3000000, boost: 4, image: "https://commons.wikimedia.org/wiki/Special:FilePath/FLSTFB_Fat_Boy.jpg" },
-    { name: "BMW M 1000 RR", price: 10000000, boost: 5, image: "https://commons.wikimedia.org/wiki/Special:FilePath/2024-06_BMW_M_Motorrad_S1000RR.jpg" },
-    { name: "Ducati Panigale V4 R", price: 25000000, boost: 7, image: "https://commons.wikimedia.org/wiki/Special:FilePath/2026_Ducati_Panigale_V4R.jpg" }
+    // NEW PERFORMANCE CARS
+    { name: "BMW M4 CSL", price: 2000000000, boost: 13, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/BMW_M4_CSL.jpg" },
+    { name: "BMW M3 CS", price: 1800000000, boost: 12, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/BMW_M3_CS.jpg" },
+    { name: "Mercedes C63 AMG Black Series", price: 2500000000, boost: 14, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes-Benz_C63_AMG_Black_Series.jpg" },
+    { name: "Porsche 911 GT2 RS", price: 3000000000, boost: 15, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Porsche_911_GT2_RS.jpg" },
+    { name: "Nissan GT-R Nismo", price: 2200000000, boost: 13, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Nissan_GT-R_Nismo.jpg" },
+    { name: "Shelby GT500", price: 1500000000, boost: 11, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ford_Mustang_Shelby_GT500.jpg" },
+    { name: "Corvette Z06", price: 2000000000, boost: 13, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Chevrolet_Corvette_C8_Z06.jpg" },
+    { name: "Dodge Demon 170", price: 2500000000, boost: 14, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Dodge_Challenger_SRT_Demon_170.jpg" },
+    { name: "Lexus LFA", price: 3500000000, boost: 15, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Lexus_LFA.jpg" },
+    { name: "Audi RS6 C8", price: 1800000000, boost: 12, garage: "Performance", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Audi_RS6_C8.jpg" },
+
+    // NEW JDM CLASSICS
+    { name: "Nissan Skyline R32 GT-R", price: 800000000, boost: 10, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Nissan_Skyline_R32_GT-R.jpg" },
+    { name: "Nissan Skyline R33 GT-R", price: 1000000000, boost: 11, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Nissan_Skyline_R33_GT-R.jpg" },
+    { name: "Toyota Chaser JZX100", price: 650000000, boost: 9, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Toyota_Chaser_JZX100.jpg" },
+    { name: "Mazda RX-3", price: 500000000, boost: 8, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mazda_RX-3.jpg" },
+    { name: "Honda Integra Type R DC2", price: 600000000, boost: 9, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Honda_Integra_Type_R_DC2.jpg" },
+    { name: "Mitsubishi Evo VIII MR", price: 900000000, boost: 10, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mitsubishi_Lancer_Evolution_VIII.jpg" },
+    { name: "Subaru Impreza Blobeye", price: 750000000, boost: 10, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Subaru_Impreza_WRX_STI_2005.jpg" },
+    { name: "Nissan 300ZX", price: 700000000, boost: 9, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Nissan_300ZX_Z32.jpg" },
+    { name: "Toyota MR2", price: 550000000, boost: 8, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Toyota_MR2_SW20.jpg" },
+    { name: "Honda S2000", price: 850000000, boost: 10, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Honda_S2000.jpg" }
   ];
+ 
 
   // ==========================================
   // UPGRADES
