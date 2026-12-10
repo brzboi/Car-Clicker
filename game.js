@@ -121,6 +121,61 @@
     { name: "Toyota MR2", price: 550000000, boost: 8, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Toyota_MR2_SW20.jpg" },
     { name: "Honda S2000", price: 850000000, boost: 10, garage: "Classic", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Honda_S2000.jpg" }
   ];
+
+    // ==========================================
+  // MOTORBIKES — FIXED
+  // ==========================================
+
+  const bikes = [
+    {
+      name: "Yamaha YZF-R1",
+      price: 50000000,
+      boost: 2,
+      image: "https://commons.wikimedia.org/wiki/Special:FilePath/Yamaha_YZF-R1.jpg"
+    },
+    {
+      name: "Kawasaki Ninja H2R",
+      price: 500000000,
+      boost: 5,
+      image: "https://commons.wikimedia.org/wiki/Special:FilePath/Kawasaki_Ninja_H2R.jpg"
+    },
+    {
+      name: "Ducati Panigale V4",
+      price: 250000000,
+      boost: 4,
+      image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ducati_Panigale_V4.jpg"
+    },
+    {
+      name: "BMW S1000RR",
+      price: 180000000,
+      boost: 3.5,
+      image: "https://commons.wikimedia.org/wiki/Special:FilePath/BMW_S1000RR.jpg"
+    },
+    {
+      name: "Suzuki Hayabusa",
+      price: 150000000,
+      boost: 3,
+      image: "https://commons.wikimedia.org/wiki/Special:FilePath/Suzuki_Hayabusa.jpg"
+    },
+    {
+      name: "Harley-Davidson Fat Boy",
+      price: 80000000,
+      boost: 2.5,
+      image: "https://commons.wikimedia.org/wiki/Special:FilePath/Harley-Davidson_Fat_Boy.jpg"
+    },
+    {
+      name: "BMW M1000RR",
+      price: 750000000,
+      boost: 6,
+      image: "https://commons.wikimedia.org/wiki/Special:FilePath/BMW_M1000RR.jpg"
+    },
+    {
+      name: "Ducati Panigale V4 R",
+      price: 900000000,
+      boost: 7,
+      image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ducati_Panigale_V4_R.jpg"
+    }
+  ];
  
 
   // ==========================================
