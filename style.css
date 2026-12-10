@@ -1225,5 +1225,180 @@ button:hover:not(:disabled) {
 
   #upgrades > .upgrade-category-heading {
     grid-column: 1 / -1 !important;
+
+     
+/* ==========================================
+   CAR CLICKER V2.2 - FINAL LAYOUT FIX
+========================================== */
+
+/* PREVENT HORIZONTAL OVERFLOW */
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.app-shell,
+.app-main,
+.screen,
+.shop {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* GARAGE LAYOUT */
+
+#garage:not(.is-collapsed) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch;
+}
+
+#garage.is-collapsed,
+#bikeGarage.is-collapsed {
+  display: none !important;
+}
+
+#garage > *,
+#bikeGarage > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+/* BIKE GARAGE */
+
+#bikeGarage:not(.is-collapsed) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch;
+}
+
+/* GARAGE TOGGLE BUTTONS */
+
+.garage-toggle {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.garage-arrow {
+  transition: transform 0.25s ease;
+}
+
+.garage-toggle[aria-expanded="true"] .garage-arrow {
+  transform: rotate(180deg);
+}
+
+.garage-toggle[aria-expanded="false"] .garage-arrow {
+  transform: rotate(0deg);
+}
+
+/* GARAGE IMAGES */
+
+#garage img,
+#bikeGarage img {
+  width: 100% !important;
+  max-width: 230px !important;
+  height: 125px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+
+/* UPGRADE GRID */
+
+#upgrades,
+#incomeUpgrades {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+#upgrades > .upgrade-category-heading {
+  grid-column: 1 / -1 !important;
+}
+
+#upgrades > button,
+#incomeUpgrades > button {
+  min-width: 0 !important;
+  width: 100% !important;
+  overflow-wrap: anywhere;
+}
+
+/* STATS */
+
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.stats > div {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* UPDATE BOARD */
+
+.update-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+  #upgrades,
+  #incomeUpgrades {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+  .app-shell {
+    display: block;
+  }
+
+  .app-main {
+    padding: 15px;
+  }
+
+  #garage:not(.is-collapsed) {
+    grid-template-columns: 1fr !important;
+  }
+
+  #bikeGarage:not(.is-collapsed) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  #upgrades,
+  #incomeUpgrades {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .update-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* SMALL PHONES */
+
+@media (max-width: 380px) {
+  #bikeGarage:not(.is-collapsed),
+  #upgrades,
+  #incomeUpgrades {
+    grid-template-columns: 1fr;
+  }
+}
+
+  
