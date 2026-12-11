@@ -756,7 +756,7 @@
     update();
   }
 
-  // ==========================================
+    // ==========================================
   // EXPANDABLE UPGRADES
   // ==========================================
 
@@ -1140,9 +1140,18 @@
   // LEADERBOARD
   // ==========================================
 
+  let leaderboardSaving = false;
+
   async function saveLeaderboardScore() {
+    if (leaderboardSaving) return;
+
+    leaderboardSaving = true;
+
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user }, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError) throw userError;
       if (!user) return;
 
       const { data: account, error: lookupError } =
@@ -1150,24 +1159,33 @@
           .from("player_accounts")
           .select("best_points")
           .eq("user_id", user.id)
-          .single();
+          .maybeSingle();
 
       if (lookupError) throw lookupError;
+      if (!account) {
+        console.warn("Leaderboard account not found for this player.");
+        return;
+      }
 
-      const bestPoints = Math.max(
-        Number(account.best_points) || 0,
-        Math.floor(points)
-      );
+      const currentPoints = Math.max(0, Math.floor(Number(points) || 0));
+      const savedBest = Math.max(0, Math.floor(Number(account.best_points) || 0));
+      const bestPoints = Math.max(savedBest, currentPoints);
 
-      const { error } = await supabase
+      // Only write when the player's best score has actually increased.
+      if (bestPoints <= savedBest) return;
+
+      const { error: updateError } = await supabase
         .from("player_accounts")
         .update({ best_points: bestPoints })
         .eq("user_id", user.id);
 
-      if (error) throw error;
+      if (updateError) throw updateError;
 
+      console.log("Leaderboard score updated:", bestPoints);
     } catch (error) {
-      console.log("Leaderboard save error:", error);
+      console.error("Leaderboard save error:", error);
+    } finally {
+      leaderboardSaving = false;
     }
   }
 
@@ -1474,7 +1492,7 @@
   setInterval(async () => {
     await saveLeaderboardScore();
     await loadLeaderboard();
-  }, 30000);
+  }, 5000);
 
   // ==========================================
   // REMOVE OLD POPUP SHOP
