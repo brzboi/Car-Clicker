@@ -1,3 +1,4 @@
+```javascript
 (() => {
   const $ = id => document.getElementById(id);
 
@@ -182,8 +183,7 @@
     {name:"Twin Turbo",description:"+100 points per click",price:5000,bonus:100,incomeBonus:0,growth:1.8},
     {name:"Nitro Boost",description:"+180 points per click",price:8000,bonus:180,incomeBonus:0,growth:1.9},
     {name:"Racing Engine",description:"+350 points per click",price:15000,bonus:350,incomeBonus:0,growth:1.9},
-    {name:"Carbon Fibre Body",description:"+750 points per click",price:30000,bonus:750,incomeBonus:0,growth:2},
-    {name:"Track Suspension",description:"+1,500 points per click",price:60000,bonus:1500,incomeBonus:0,growth:2},
+    {name:"Carbon Fibre Body",description:"+750 points per click",price:30000,bonus:750,incomeBonus:0,growth:2},    {name:"Track Suspension",description:"+1,500 points per click",price:60000,bonus:1500,incomeBonus:0,growth:2},
     {name:"Launch Control",description:"+3,000 points per click",price:120000,bonus:3000,incomeBonus:0,growth:2},
     {name:"Supercharger",description:"+7,500 points per click",price:300000,bonus:7500,incomeBonus:0,growth:2},
     {name:"Racing Exhaust",description:"+15,000 points per click",price:750000,bonus:15000,incomeBonus:0,growth:2},
@@ -367,8 +367,7 @@
     income = businessIncome + upgradeIncome;
 
     // Elite upgrades multiply the totals after normal upgrades are added.
-    const eliteClickMultiplier = parts.reduce((total, part, i) =>
-      part.elite
+    const eliteClickMultiplier = parts.reduce((total, part, i) =>      part.elite
         ? total * Math.pow(part.clickMultiplier || 1, partLevels[i] || 0)
         : total, 1
     );
@@ -551,9 +550,7 @@
 
   // ==========================================
   // BIKE GARAGE
-  // ==========================================
-
-  function renderBikeGarage() {
+  // ==========================================  function renderBikeGarage() {
     const garage = $("bikeGarage");
     if (!garage) return;
 
@@ -737,8 +734,8 @@
   }
 
   // ==========================================
-  // GARAGE COLLAPSE FIX
-  // ==========================================
+  // GARAGE COLLAPSE FIX  //
+     ==========================================
 
   function createGarageToggle(garageId, headingId, label, arrowId) {
     const garage = $(garageId);
@@ -967,6 +964,108 @@
 
   let cloudSaveReady = false;
 
+  // ==========================================
+  // GLOBAL SERVER RESET SYSTEM
+  // ==========================================
+
+  // Keep this at 1 until the reset has been tested.
+  // Changing game_settings.reset_version to 2 activates the reset.
+  const RESET_VERSION_KEY = "carClickerResetVersion";
+
+  function resetAllGameProgress() {
+    points = 0;
+    clicks = 0;
+    rebirths = 0;
+
+    selectedCar = 0;
+    unlockedCars = [0];
+
+    selectedBike = -1;
+    unlockedBikes = [];
+
+    partLevels = Array(parts.length).fill(0);
+    businessLevels = Array(businesses.length).fill(0);
+
+    calculateStats();
+    updateCar();
+    renderAll();
+    saveGame();
+  }
+
+  async function checkGlobalReset(userId) {
+    if (!userId) return false;
+
+    // Do not allow normal cloud loading/saving until this check succeeds.
+    cloudSaveReady = false;
+
+    const { data, error } = await supabase
+      .from("game_settings")
+      .select("reset_version")
+      .eq("id", 1)
+      .single();
+
+    if (error) {
+      throw new Error("Could not check server reset version: " + error.message);
+    }
+
+    const serverVersion = Number(data && data.reset_version);
+    if (!Number.isInteger(serverVersion) || serverVersion < 1) {
+      throw new Error("The server reset version is invalid.");
+    }
+
+    const storageKey = RESET_VERSION_KEY + "_" + userId;
+    const savedVersion = Number(localStorage.getItem(storageKey)) || 1;
+
+    if (savedVersion >= serverVersion) return false;
+
+    console.log("CAR CLICKER: Applying global reset version", serverVersion);
+
+    // Reset local progress first. Login details and usernames are untouched.
+    resetAllGameProgress();
+
+    const emptySave = {
+      points: 0,
+      clicks: 0,
+      rebirths: 0,
+      selectedCar: 0,
+      unlockedCars: [0],
+      selectedBike: -1,
+      unlockedBikes: [],
+      partLevels: Array(parts.length).fill(0),
+      businessLevels: Array(businesses.length).fill(0)
+    };
+
+    // Replace the cloud save for this account.
+    const { error: saveError } = await supabase
+      .from("player_saves")
+      .upsert({
+        user_id: userId,
+        save_data: emptySave,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id" });
+
+    if (saveError) {
+      throw new Error("Could not reset cloud save: " + saveError.message);
+    }
+
+    // Reset the leaderboard score, but keep the account and username.
+    const { error: scoreError } = await supabase
+      .from("player_accounts")
+      .update({ best_points: 0 })
+      .eq("user_id", userId);
+
+    if (scoreError) {
+      throw new Error("Could not reset leaderboard score: " + scoreError.message);
+    }
+
+    // Mark this version only after both cloud updates succeeded.
+    localStorage.setItem(storageKey, String(serverVersion));
+    cloudSaveReady = true;
+
+    console.log("CAR CLICKER: Reset completed for", userId);
+    return true;
+  }
+
   async function saveToCloud() {
     if (!cloudSaveReady) return;
 
@@ -1004,9 +1103,7 @@
         .from("player_saves")
         .select("save_data")
         .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (error) throw error;
+        .maybeSingle();      if (error) throw error;
 
       if (!data) {
         cloudSaveReady = true;
@@ -1189,9 +1286,7 @@
 
     try {
       const { data: { user }, error: userError } =
-        await supabase.auth.getUser();
-
-      if (userError) throw userError;
+        await supabase.auth.getUser();      if (userError) throw userError;
       if (!user) return;
 
       const { data: account, error: lookupError } =
@@ -1364,9 +1459,7 @@
           <button id="ccSwitch" style="
             background:none;color:#d8b4fe;border:0;padding:14px;
             cursor:pointer;
-          ">Need an account? Sign up</button>
-
-          <p id="ccMessage" style="font-size:13px;color:#fca5a5"></p>
+          ">Need an account? Sign up</button>          <p id="ccMessage" style="font-size:13px;color:#fca5a5"></p>
 
           <button id="ccClose" style="
             background:#49345e;color:white;border:0;padding:10px 20px;
@@ -1458,6 +1551,7 @@
             throw new Error("Account username not found.");
           }
 
+          await checkGlobalReset(user.id);
           await loadFromCloud();
 
           localStorage.setItem("carClickerUsername", playerUsername);
@@ -1504,23 +1598,31 @@
     };
 
     document.body.append(accountButton, changeButton);
-  }
+  };
 
   // ==========================================
   // START ONLINE FEATURES
   // ==========================================
 
-  createLeaderboard();
+  createLeaderboard();  (async () => {
+    try {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) throw error;
 
-  (async () => {
-    const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        await checkGlobalReset(session.user.id);
+        await loadFromCloud();
+      }
 
-    if (session) {
-      await loadFromCloud();
+      await saveLeaderboardScore();
+      await loadLeaderboard();
+    } catch (error) {
+      // Fail safely: do not load or overwrite cloud progress if reset status
+      // cannot be verified. The player can refresh and try again later.
+      cloudSaveReady = false;
+      console.error("Car Clicker startup/reset check failed:", error);
+      alert("Car Clicker could not verify the server reset. Your cloud progress has been protected. Please refresh and try again.");
     }
-
-    await saveLeaderboardScore();
-    await loadLeaderboard();
   })();
 
   // ==========================================
