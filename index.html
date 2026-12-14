@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,152 +7,9 @@
 <title>Classes</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-/* GAME UPDATE BOARD */
-.update-board {
-  margin-top: 30px;
-  padding: 20px;
-  border: 1px solid rgba(168,85,247,.3);
-  border-radius: 15px;
-  background: linear-gradient(145deg,#11111f,#19192b);
-  box-shadow: 0 8px 25px rgba(0,0,0,.2);
-}
-
-.update-board-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 17px;
-}
-
-.update-board-title {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.update-board-title strong {
-  color: #c4b5fd;
-  font-size: 14px;
-  letter-spacing: 1px;
-}
-
-.update-board-title span {
-  color: #aaa6c3;
-  font-size: 11px;
-}
-
-.update-version {
-  padding: 7px 11px;
-  border: 1px solid rgba(168,85,247,.35);
-  border-radius: 7px;
-  background: #19192b;
-  color: #c4b5fd;
-  font-size: 11px;
-  font-weight: 900;
-  white-space: nowrap;
-}
-
-.update-grid {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 12px;
-}
-
-.update-card {
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid rgba(168,85,247,.25);
-  border-radius: 11px;
-  background: linear-gradient(145deg,#19172d,#121426);
-  transition: .2s ease;
-}
-
-.update-card:hover {
-  border-color: #a855f7;
-  background: linear-gradient(145deg,#211b36,#171b32);
-  transform: translateY(-2px);
-}
-
-.update-card-icon {
-  display: block;
-  margin-bottom: 10px;
-  font-size: 21px;
-}
-
-.update-card strong {
-  display: block;
-  color: #c4b5fd;
-  font-size: 12px;
-  letter-spacing: .5px;
-  line-height: 1.5;
-}
-
-.update-card p {
-  margin: 7px 0 0;
-  color: #aaa6c3;
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-/* GARAGE COLLAPSE BUTTONS */
-.garage-toggle {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 0;
-  border: none;
-  background: transparent;
-  color: #c4b5fd;
-  font-size: 18px;
-  font-weight: 900;
-  text-align: left;
-  cursor: pointer;
-}
-
-.garage-toggle:hover {
-  color: #a855f7;
-}
-
-.garage-arrow {
-  display: inline-block;
-  color: #a855f7;
-  font-size: 16px;
-  transition: transform .2s ease;
-}
-
-.garage-content.is-collapsed {
-  display: none !important;
-}
-
-.garage-description {
-  color: #aaa6c3;
-  font-size: 13px;
-  margin-top: 0;
-}
-
-@media(max-width:600px) {
-  .update-board {
-    padding: 14px;
-  }
-
-  .update-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .garage-toggle {
-    font-size: 16px;
-  }
-}
-</style>
 </head>
 
 <body>
-
 <div class="app-shell">
 
   <aside class="sidebar">
@@ -178,81 +34,151 @@
       <span class="online-indicator">● GAME ONLINE</span>
     </div>
 
-    <!-- HOME -->
     <section class="screen active" id="homeScreen">
 
       <header class="hero">
         <p class="eyebrow">WELCOME BACK, DRIVER</p>
         <h1>CAR CLICKER</h1>
-        <p class="subtitle">Build your garage. Upgrade your ride. Become a legend.</p>
+        <p class="subtitle">
+          Build your garage. Upgrade your ride. Become a legend.
+        </p>
       </header>
 
       <section class="stats">
-        <div><span>CAR POINTS</span><strong id="score">0</strong></div>
-        <div><span>PER CLICK</span><strong id="power">1</strong></div>
-        <div><span>TOTAL CLICKS</span><strong id="clicks">0</strong></div>
-        <div><span>POINTS PER SECOND</span><strong id="income">0</strong></div>
+        <div>
+          <span>CAR POINTS</span>
+          <strong id="score">0</strong>
+        </div>
+
+        <div>
+          <span>PER CLICK</span>
+          <strong id="power">1</strong>
+        </div>
+
+        <div>
+          <span>TOTAL CLICKS</span>
+          <strong id="clicks">0</strong>
+        </div>
+
+        <div>
+          <span>POINTS PER SECOND</span>
+          <strong id="income">0</strong>
+        </div>
       </section>
 
       <section class="click-area">
+
         <div class="section-heading">
           <div>
             <p class="eyebrow">YOUR CURRENT RIDE</p>
             <h2>FEATURED CAR</h2>
           </div>
+
           <span class="live-tag">● READY</span>
         </div>
 
         <p id="status">Your BMW M4 is ready!</p>
 
         <div class="stage" id="stage">
-          <button id="faceButton" class="face-button" type="button" aria-label="Click your car">
+          <button
+            id="faceButton"
+            class="face-button"
+            type="button"
+            aria-label="Click your car"
+          >
             <img
               id="carImage"
               src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1000"
-              alt="BMW M4">
+              alt="BMW M4"
+            >
           </button>
+
           <span class="float" id="float"></span>
         </div>
 
         <p class="hint">TAP YOUR CAR TO EARN POINTS</p>
+
       </section>
 
       <!-- GAME UPDATE BOARD -->
+
       <section class="update-board">
 
         <div class="update-board-header">
           <div class="update-board-title">
             <strong>🏁 GAME UPDATE BOARD</strong>
-            <span>Latest changes and upcoming features</span>
+            <span>Important announcements and upcoming changes</span>
           </div>
-          <span class="update-version">V2.0</span>
+
+          <span class="update-version">V2.4</span>
         </div>
 
         <div class="update-grid">
 
-          <div class="update-card">
-            <span class="update-card-icon">🏎️</span>
-            <strong>GARAGE IMPROVEMENTS</strong>
-            <p>Better garage features and improved car displays.</p>
-          </div>
+          <!-- RESET ANNOUNCEMENT -->
 
           <div class="update-card">
-            <span class="update-card-icon">🚗</span>
-            <strong>NEW CARS</strong>
-            <p>More cars coming to your collection.</p>
+            <span class="update-card-icon">🚨</span>
+            <strong>BIG SERVER RESET</strong>
+            <p>
+              A full server-wide reset is being prepared.
+              Everyone will get a fresh start!
+            </p>
           </div>
 
+          <!-- ACCOUNTS -->
+
           <div class="update-card">
-            <span class="update-card-icon">🔧</span>
-            <strong>GAME IMPROVEMENTS</strong>
-            <p>Gameplay fixes and new improvements.</p>
+            <span class="update-card-icon">🔐</span>
+            <strong>ACCOUNTS SAFE</strong>
+            <p>
+              Your account, username and login details
+              will stay. You will not need a new account.
+            </p>
           </div>
+
+          <!-- REBALANCE -->
+
+          <div class="update-card">
+            <span class="update-card-icon">⚖️</span>
+            <strong>GAME REBALANCE</strong>
+            <p>
+              Upgrade prices and progression are being
+              rebalanced to make the game fairer.
+            </p>
+          </div>
+
+          <!-- FRESH START -->
 
           <div class="update-card">
             <span class="update-card-icon">🏁</span>
+            <strong>NEW ERA</strong>
+            <p>
+              Everyone will start with the starter car.
+              New records, new garages and new challenges!
+            </p>
+          </div>
+
+          <!-- GARAGE -->
+
+          <div class="update-card">
+            <span class="update-card-icon">🏎️</span>
+            <strong>GARAGE IMPROVEMENTS</strong>
+            <p>
+              Better garage features and improved
+              vehicle displays are planned.
+            </p>
+          </div>
+
+          <!-- RACING -->
+
+          <div class="update-card">
+            <span class="update-card-icon">🏎️</span>
             <strong>RACING UPDATES</strong>
-            <p>New racing features coming soon.</p>
+            <p>
+              More racing improvements and features
+              are planned for future updates.
+            </p>
           </div>
 
         </div>
@@ -260,7 +186,8 @@
 
     </section>
 
-    <!-- GARAGE -->
+    <!-- GARAGE SCREEN -->
+
     <section class="screen" id="garageScreen">
 
       <header class="page-heading">
@@ -269,43 +196,24 @@
         <p>Unlock cars, collect vehicles and choose your next ride.</p>
       </header>
 
-      <!-- CAR GARAGE -->
       <section class="shop">
+        <h2 id="garageToggle" class="toggle-heading">
+          🚗 YOUR GARAGE <span>▼</span>
+        </h2>
 
-        <button
-          class="garage-toggle"
-          id="garageToggle"
-          type="button"
-          aria-expanded="false">
-          <span>🚗 YOUR GARAGE</span>
-          <span class="garage-arrow" id="carGarageArrow">▶</span>
-        </button>
-
-        <div id="garage" class="upgrade-list garage-content is-collapsed"></div>
-
+        <div id="garage" class="upgrade-list"></div>
       </section>
 
-      <!-- MOTORBIKE GARAGE -->
       <section class="shop">
-
-        <button
-          class="garage-toggle"
-          id="bikeGarageToggle"
-          type="button"
-          aria-expanded="false">
-          <span>🏍️ MOTORBIKE GARAGE</span>
-          <span class="garage-arrow" id="bikeGarageArrow">▶</span>
-        </button>
-
-        <p class="garage-description">Unlock and collect motorbikes!</p>
-
-        <div id="bikeGarage" class="upgrade-list garage-content is-collapsed"></div>
-
+        <h2>🏍️ MOTORBIKE GARAGE</h2>
+        <p>Unlock and collect motorbikes!</p>
+        <div id="bikeGarage" class="upgrade-list"></div>
       </section>
 
     </section>
 
-    <!-- UPGRADES -->
+    <!-- UPGRADES SCREEN -->
+
     <section class="screen" id="upgradesScreen">
 
       <header class="page-heading">
@@ -319,6 +227,7 @@
           <h2>🔧 CAR PARTS</h2>
           <span>Improve your points per click</span>
         </div>
+
         <div id="upgrades" class="upgrade-list"></div>
       </section>
 
@@ -327,12 +236,14 @@
           <h2>💰 GARAGE INCOME</h2>
           <span>Earn points every second</span>
         </div>
+
         <div id="incomeUpgrades" class="upgrade-list"></div>
       </section>
 
     </section>
 
-    <!-- PROGRESSION -->
+    <!-- PROGRESSION SCREEN -->
+
     <section class="screen" id="progressScreen">
 
       <header class="page-heading">
@@ -343,7 +254,9 @@
 
       <section class="shop rebirth-panel">
         <h2>⭐ REBIRTH</h2>
-        <p id="rebirthInfo">Rebirth to earn a permanent multiplier.</p>
+        <p id="rebirthInfo">
+          Rebirth to earn a permanent multiplier.
+        </p>
         <button id="rebirthButton" type="button">REBIRTH</button>
       </section>
 
@@ -359,8 +272,13 @@
       </section>
 
       <footer>
-        <button id="reset" class="reset" type="button">Reset Game</button>
-        <p class="credit">Car Clicker • Build your dream garage!</p>
+        <button id="reset" class="reset" type="button">
+          Reset Game
+        </button>
+
+        <p class="credit">
+          Car Clicker • Build your dream garage!
+        </p>
       </footer>
 
     </section>
@@ -373,14 +291,16 @@
 <script>
 (() => {
 
-  /* SCREEN NAVIGATION */
   const buttons = document.querySelectorAll("[data-screen]");
   const screens = document.querySelectorAll(".screen");
 
   function showScreen(screenId) {
 
     screens.forEach(screen => {
-      screen.classList.toggle("active", screen.id === screenId);
+      screen.classList.toggle(
+        "active",
+        screen.id === screenId
+      );
     });
 
     buttons.forEach(button => {
@@ -391,6 +311,7 @@
     });
 
     if (screenId === "progressScreen") {
+
       const board = document.getElementById("leaderboard");
       const mount = document.getElementById("leaderboardMount");
 
@@ -406,60 +327,57 @@
   }
 
   buttons.forEach(button => {
-    button.addEventListener("click", () => {
-
-      if (button.classList.contains("active")) {
-        showScreen("homeScreen");
-      } else {
-        showScreen(button.dataset.screen);
-      }
-
-    });
-  });
-
-
-  /* GARAGE OPEN / CLOSE */
-  function setupGarageToggle(buttonId, garageId, arrowId) {
-
-    const button = document.getElementById(buttonId);
-    const garage = document.getElementById(garageId);
-    const arrow = document.getElementById(arrowId);
-
-    if (!button || !garage || !arrow) return;
-
-    // Always start closed
-    garage.classList.add("is-collapsed");
-    button.setAttribute("aria-expanded", "false");
-    arrow.textContent = "▶";
 
     button.addEventListener("click", () => {
 
-      const isOpening = garage.classList.contains("is-collapsed");
-
-      garage.classList.toggle("is-collapsed", !isOpening);
-
-      arrow.textContent = isOpening ? "▼" : "▶";
-
-      button.setAttribute(
-        "aria-expanded",
-        String(isOpening)
+      showScreen(
+        button.classList.contains("active")
+          ? "homeScreen"
+          : button.dataset.screen
       );
 
     });
+
+  });
+
+  const heading = document.getElementById("garageToggle");
+  const garage = document.getElementById("garage");
+
+  if (heading && garage) {
+
+    heading.addEventListener("click", () => {
+
+      const closed = garage.dataset.closed === "true";
+
+      if (closed) {
+
+        garage.style.setProperty(
+          "display",
+          "grid",
+          "important"
+        );
+
+        garage.dataset.closed = "false";
+
+        heading.querySelector("span").textContent = "▼";
+
+      } else {
+
+        garage.style.setProperty(
+          "display",
+          "none",
+          "important"
+        );
+
+        garage.dataset.closed = "true";
+
+        heading.querySelector("span").textContent = "▲";
+
+      }
+
+    });
+
   }
-
-  // Set up both garages separately
-  setupGarageToggle(
-    "garageToggle",
-    "garage",
-    "carGarageArrow"
-  );
-
-  setupGarageToggle(
-    "bikeGarageToggle",
-    "bikeGarage",
-    "bikeGarageArrow"
-  );
 
 })();
 </script>
