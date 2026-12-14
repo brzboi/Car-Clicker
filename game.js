@@ -2,8 +2,8 @@
   const $ = id => document.getElementById(id);
 
   // ==========================================
-  // CAR CLICKER V2.3
-  // IMAGE + GARAGE FIXES
+  // CAR CLICKER V2.4
+  // ELITE UPGRADES + IMAGE + GARAGE FIXES
   // ==========================================
 
   // SOUND SYSTEM
@@ -205,7 +205,26 @@
     {name:"Carbon Ceramic Brakes",description:"+100M points per second",price:1000000000,bonus:0,incomeBonus:100000000,growth:2},
     {name:"Prototype Hypercar Engine",description:"+1B points per second",price:30000000000,bonus:0,incomeBonus:1000000000,growth:2},
     {name:"Formula One Power Unit",description:"+5B points per second",price:300000000000,bonus:0,incomeBonus:5000000000,growth:2},
-    {name:"Ultimate Race Computer",description:"+25B points per second",price:5000000000000,bonus:0,incomeBonus:25000000000,growth:2}
+    {name:"Ultimate Race Computer",description:"+25B points per second",price:5000000000000,bonus:0,incomeBonus:25000000000,growth:2},
+
+    // ==========================================
+    // ELITE MULTIPLIER UPGRADES
+    // ==========================================
+
+    {name:"Twin Turbo System",description:"Doubles your total click power",price:1000000000,bonus:0,incomeBonus:0,growth:4,elite:true,clickMultiplier:2,incomeMultiplier:1},
+    {name:"Advanced ECU",description:"Triples your total click power",price:100000000000,bonus:0,incomeBonus:0,growth:4,elite:true,clickMultiplier:3,incomeMultiplier:1},
+    {name:"Quad Turbo Engine",description:"5x total click power",price:10000000000000,bonus:0,incomeBonus:0,growth:5,elite:true,clickMultiplier:5,incomeMultiplier:1},
+    {name:"Ultimate Supercharger",description:"10x total click power",price:1000000000000000,bonus:0,incomeBonus:0,growth:5,elite:true,clickMultiplier:10,incomeMultiplier:1},
+    {name:"Nitro Overdrive",description:"25x total click power",price:1e18,bonus:0,incomeBonus:0,growth:6,elite:true,clickMultiplier:25,incomeMultiplier:1},
+    {name:"Legendary Engineering",description:"50x total click power",price:1e21,bonus:0,incomeBonus:0,growth:6,elite:true,clickMultiplier:50,incomeMultiplier:1},
+    {name:"Quantum Mechanics",description:"100x total click power",price:1e24,bonus:0,incomeBonus:0,growth:7,elite:true,clickMultiplier:100,incomeMultiplier:1},
+    {name:"Global Dealership Network",description:"5x total passive income",price:1e10,bonus:0,incomeBonus:0,growth:4,elite:true,clickMultiplier:1,incomeMultiplier:5},
+    {name:"Billionaire Investors",description:"10x total passive income",price:1e13,bonus:0,incomeBonus:0,growth:5,elite:true,clickMultiplier:1,incomeMultiplier:10},
+    {name:"Worldwide Car Factories",description:"15x total passive income",price:1e16,bonus:0,incomeBonus:0,growth:5,elite:true,clickMultiplier:1,incomeMultiplier:15},
+    {name:"Automated Car Empire",description:"20x total passive income",price:1e19,bonus:0,incomeBonus:0,growth:6,elite:true,clickMultiplier:1,incomeMultiplier:20},
+    {name:"Infinite Energy",description:"25x click power and passive income",price:1e22,bonus:0,incomeBonus:0,growth:6,elite:true,clickMultiplier:25,incomeMultiplier:25},
+    {name:"God-Tier Garage",description:"50x click power and passive income",price:1e25,bonus:0,incomeBonus:0,growth:7,elite:true,clickMultiplier:50,incomeMultiplier:50},
+    {name:"Ultimate Car Technology",description:"100x click power and passive income",price:1e28,bonus:0,incomeBonus:0,growth:8,elite:true,clickMultiplier:100,incomeMultiplier:100}
   ];
 
   // ==========================================
@@ -346,6 +365,22 @@
     );
 
     income = businessIncome + upgradeIncome;
+
+    // Elite upgrades multiply the totals after normal upgrades are added.
+    const eliteClickMultiplier = parts.reduce((total, part, i) =>
+      part.elite
+        ? total * Math.pow(part.clickMultiplier || 1, partLevels[i] || 0)
+        : total, 1
+    );
+
+    const eliteIncomeMultiplier = parts.reduce((total, part, i) =>
+      part.elite
+        ? total * Math.pow(part.incomeMultiplier || 1, partLevels[i] || 0)
+        : total, 1
+    );
+
+    perClick *= eliteClickMultiplier;
+    income *= eliteIncomeMultiplier;
   }
 
   function format(number) {
@@ -355,7 +390,7 @@
       return Math.floor(number).toLocaleString("en-GB");
     }
 
-    const units = ["K", "M", "B", "T", "Qa", "Qi"];
+    const units = ["K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd"];
     let value = number;
     let unit = -1;
 
@@ -613,7 +648,7 @@
       details.className = "upgrade-details";
 
       const name = document.createElement("strong");
-      name.textContent = item.name;
+      name.textContent = item.elite ? "👑 " + item.name : item.name;
 
       const levelText = document.createElement("small");
       levelText.textContent = "Level " + level;
@@ -653,6 +688,11 @@
     heading("⚡ PASSIVE INCOME TECHNOLOGY");
     parts.forEach((part, i) => {
       if (part.incomeBonus > 0) card(part, i);
+    });
+
+    heading("👑 ELITE MULTIPLIER UPGRADES");
+    parts.forEach((part, i) => {
+      if (part.elite) card(part, i);
     });
 
     heading("🏢 GARAGE BUSINESSES");
@@ -756,7 +796,7 @@
     update();
   }
 
-    // ==========================================
+  // ==========================================
   // EXPANDABLE UPGRADES
   // ==========================================
 
