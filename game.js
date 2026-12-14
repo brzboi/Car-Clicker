@@ -550,7 +550,8 @@
 
   // ==========================================
   // BIKE GARAGE
-  // ==========================================  function renderBikeGarage() {
+    // ==========================================
+  function renderBikeGarage() {
     const garage = $("bikeGarage");
     if (!garage) return;
 
@@ -733,9 +734,9 @@
     renderBusinesses();
   }
 
+    // ==========================================
+  // GARAGE COLLAPSE FIX
   // ==========================================
-  // GARAGE COLLAPSE FIX  //
-     ==========================================
 
   function createGarageToggle(garageId, headingId, label, arrowId) {
     const garage = $(garageId);
@@ -869,8 +870,8 @@
 
       selectedCar = 0;
       unlockedCars = [0];
-      selectedBike = -1;
-      unlockedBikes = [];
+      selected = -1;
+      unlockeds = [];
 
       partLevels = Array(parts.length).fill(0);
       businessLevels = Array(businesses.length).fill(0);
@@ -897,8 +898,8 @@
 
       selectedCar = 0;
       unlockedCars = [0];
-      selectedBike = -1;
-      unlockedBikes = [];
+      selected = -1;
+      unlockeds = [];
 
       partLevels = Array(parts.length).fill(0);
       businessLevels = Array(businesses.length).fill(0);
@@ -923,8 +924,8 @@
   );
 
   createGarageToggle(
-    "bikeGarage", "bikeGarageToggle",
-    "🏍️ MOTORBIKE GARAGE", "bikeGarageArrow"
+    "Garage", "GarageToggle",
+    "🏍️ MOTOR GARAGE", "bikeGarageArrow"
   );
 
   setupExpandableSections();
@@ -1131,7 +1132,7 @@
         ? saved.selectedBike : -1;
 
       unlockedBikes = Array.isArray(saved.unlockedBikes)
-        ? saved.unlockedBikes.filter(i =>
+        ? saved.unlockeds.filter(i =>
             Number.isInteger(i) && i >= 0 && i < bikes.length
           )
         : [];
