@@ -807,9 +807,9 @@
         el.textContent.trim().toUpperCase().includes("CAR PARTS")
       );
 
-    if (!heading || heading.dataset.toggleReady === "yes") return;
+    if (!heading || heading.dataset.Ready === "yes") return;
 
-    heading.dataset.toggleReady = "yes";
+    heading.dataset.Ready = "yes";
     heading.style.cursor = "pointer";
 
     const arrow = document.createElement("span");
@@ -919,14 +919,14 @@
   renderAll();
   saveGame();
 
-  createGarageToggle(
+  createGarage(
     "garage", "garageToggle", "🚗 YOUR GARAGE", "carGarageArrow"
   );
 
   createGarageToggle(
-    "Garage", "GarageToggle",
+    "bikeGarage", "bikeGarageToggle",
     "🏍️ MOTOR GARAGE", "bikeGarageArrow"
-  );
+);
 
   setupExpandableSections();
 
