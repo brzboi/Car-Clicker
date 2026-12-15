@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -49,17 +50,14 @@
           <span>CAR POINTS</span>
           <strong id="score">0</strong>
         </div>
-
         <div>
           <span>PER CLICK</span>
           <strong id="power">1</strong>
         </div>
-
         <div>
           <span>TOTAL CLICKS</span>
           <strong id="clicks">0</strong>
         </div>
-
         <div>
           <span>POINTS PER SECOND</span>
           <strong id="income">0</strong>
@@ -67,13 +65,11 @@
       </section>
 
       <section class="click-area">
-
         <div class="section-heading">
           <div>
             <p class="eyebrow">YOUR CURRENT RIDE</p>
             <h2>FEATURED CAR</h2>
           </div>
-
           <span class="live-tag">● READY</span>
         </div>
 
@@ -92,30 +88,22 @@
               alt="BMW M4"
             >
           </button>
-
           <span class="float" id="float"></span>
         </div>
 
         <p class="hint">TAP YOUR CAR TO EARN POINTS</p>
-
       </section>
 
-      <!-- GAME UPDATE BOARD -->
-
       <section class="update-board">
-
         <div class="update-board-header">
           <div class="update-board-title">
             <strong>🏁 GAME UPDATE BOARD</strong>
             <span>Important announcements and upcoming changes</span>
           </div>
-
           <span class="update-version">V2.4</span>
         </div>
 
         <div class="update-grid">
-
-          <!-- RESET ANNOUNCEMENT -->
 
           <div class="update-card">
             <span class="update-card-icon">🚨</span>
@@ -126,8 +114,6 @@
             </p>
           </div>
 
-          <!-- ACCOUNTS -->
-
           <div class="update-card">
             <span class="update-card-icon">🔐</span>
             <strong>ACCOUNTS SAFE</strong>
@@ -136,8 +122,6 @@
               will stay. You will not need a new account.
             </p>
           </div>
-
-          <!-- REBALANCE -->
 
           <div class="update-card">
             <span class="update-card-icon">⚖️</span>
@@ -148,8 +132,6 @@
             </p>
           </div>
 
-          <!-- FRESH START -->
-
           <div class="update-card">
             <span class="update-card-icon">🏁</span>
             <strong>NEW ERA</strong>
@@ -159,8 +141,6 @@
             </p>
           </div>
 
-          <!-- GARAGE -->
-
           <div class="update-card">
             <span class="update-card-icon">🏎️</span>
             <strong>GARAGE IMPROVEMENTS</strong>
@@ -169,8 +149,6 @@
               vehicle displays are planned.
             </p>
           </div>
-
-          <!-- RACING -->
 
           <div class="update-card">
             <span class="update-card-icon">🏎️</span>
@@ -183,7 +161,6 @@
 
         </div>
       </section>
-
     </section>
 
     <!-- GARAGE SCREEN -->
@@ -200,12 +177,13 @@
         <h2 id="garageToggle" class="toggle-heading">
           🚗 YOUR GARAGE <span>▼</span>
         </h2>
-
         <div id="garage" class="upgrade-list"></div>
       </section>
 
       <section class="shop">
-        <h2>🏍️ MOTORBIKE GARAGE</h2>
+        <h2 id="bikeGarageToggle" class="toggle-heading">
+          🏍️ MOTORBIKE GARAGE <span>▼</span>
+        </h2>
         <p>Unlock and collect motorbikes!</p>
         <div id="bikeGarage" class="upgrade-list"></div>
       </section>
@@ -227,7 +205,6 @@
           <h2>🔧 CAR PARTS</h2>
           <span>Improve your points per click</span>
         </div>
-
         <div id="upgrades" class="upgrade-list"></div>
       </section>
 
@@ -236,7 +213,6 @@
           <h2>💰 GARAGE INCOME</h2>
           <span>Earn points every second</span>
         </div>
-
         <div id="incomeUpgrades" class="upgrade-list"></div>
       </section>
 
@@ -275,7 +251,6 @@
         <button id="reset" class="reset" type="button">
           Reset Game
         </button>
-
         <p class="credit">
           Car Clicker • Build your dream garage!
         </p>
@@ -286,8 +261,10 @@
   </main>
 </div>
 
+<!-- MAIN GAME SCRIPT -->
 <script src="game.js"></script>
 
+<!-- NAVIGATION AND GARAGE TOGGLES -->
 <script>
 (() => {
 
@@ -311,7 +288,6 @@
     });
 
     if (screenId === "progressScreen") {
-
       const board = document.getElementById("leaderboard");
       const mount = document.getElementById("leaderboardMount");
 
@@ -327,65 +303,48 @@
   }
 
   buttons.forEach(button => {
-
     button.addEventListener("click", () => {
-
       showScreen(
         button.classList.contains("active")
           ? "homeScreen"
           : button.dataset.screen
       );
-
     });
-
   });
 
-  const heading = document.getElementById("garageToggle");
-  const garage = document.getElementById("garage");
+  function setupGarageToggle(headingId, garageId) {
 
-  if (heading && garage) {
+    const heading = document.getElementById(headingId);
+    const garage = document.getElementById(garageId);
+
+    if (!heading || !garage) return;
+
+    const arrow = heading.querySelector("span");
 
     heading.addEventListener("click", () => {
 
       const closed = garage.dataset.closed === "true";
 
       if (closed) {
-
-        garage.style.setProperty(
-          "display",
-          "grid",
-          "important"
-        );
-
+        garage.style.setProperty("display", "grid", "important");
         garage.dataset.closed = "false";
 
-        heading.querySelector("span").textContent = "▼";
+        if (arrow) arrow.textContent = "▼";
 
       } else {
-
-        garage.style.setProperty(
-          "display",
-          "none",
-          "important"
-        );
-
+        garage.style.setProperty("display", "none", "important");
         garage.dataset.closed = "true";
 
-        heading.querySelector("span").textContent = "▲";
-
+        if (arrow) arrow.textContent = "▲";
       }
 
     });
-
   }
 
+  setupGarageToggle("garageToggle", "garage");
+  setupGarageToggle("bikeGarageToggle", "bikeGarage");
+
 })();
-</script>
-  
-  <script>
-document.getElementById("faceButton").addEventListener("click", () => {
-  document.getElementById("status").textContent = "BUTTON CLICK DETECTED!";
-});
 </script>
 
 </body>
