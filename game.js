@@ -1,5 +1,6 @@
 ```javascript
 (() => {
+document.getElementById("status").textContent = "GAME.JS IS RUNNING!";
   const $ = id => document.getElementById(id);
 
   // ==========================================
